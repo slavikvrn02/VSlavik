@@ -181,6 +181,21 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .addph svg{width:22px;height:22px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acts .btn{flex:1}
+.ed .shh h2{font-size:17px}
+.ed .seg{margin:8px 0 4px}.ed .seg button{min-height:36px}
+.ed .f{margin:7px 0;gap:3px}
+.ed .f input,.ed .f select{height:44px}
+.ed .amt #eA{height:48px;font-size:21px}.ed .amt select{height:48px}
+.ed .pickb{min-height:46px}
+.ed .f.inl{flex-direction:row;align-items:center;gap:10px}
+.ed .f.inl>.l{min-width:64px}
+.ed .chips button{height:38px}
+.ed .nr{display:flex;gap:8px;align-items:center}
+.ed .nr .addph{width:44px;height:44px;flex:none;border-radius:12px;font-size:0;gap:0}
+.ed .phs:not(:empty){margin-top:6px}
+.ed .phs .p,.ed .phs .p img{width:56px;height:56px}
+.ed .phs .addph{width:56px;height:56px}
+.ed .acts{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:10px -16px -20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .rc{display:grid;grid-template-columns:minmax(0,1fr) 100px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .rc .pickb{min-height:46px;font-size:14px;padding:0 10px}
 .rc input{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card);font-size:16px;width:100%;text-align:right}
@@ -523,17 +538,16 @@ function openEdit(x, pre) {
 function drawEdit() {
   const e = ed, tr = e.t === 'tr';
   const accChips = (k, sel) => `<div class="chips">${ACCS.map(a => `<button data-${k}="${esc(a.id)}" aria-pressed="${sel === a.id}">${esc(a.n)}</button>`).join('')}</div>`;
-  $('sb').innerHTML = `<div class="shh"><h2>${e.id ? 'Запис' : 'Новий запис'}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>
+  $('sb').innerHTML = `<div class="ed"><div class="shh"><h2>${e.id ? 'Запис' : 'Новий запис'}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>
    <div class="seg">${[['e', 'Витрата'], ['i', 'Дохід'], ['tr', 'Переказ']].map(([k, n]) => `<button data-et="${k}" aria-pressed="${e.t === k}">${n}</button>`).join('')}</div>
    <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(fmtA(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a))}" placeholder="0,00"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
    ${tr ? '' : `<div class="f"><span class="l">Категорія</span><button class="pickb" id="pk">${e.c ? `<span style="font-size:20px">${esc(icon(e.c))}</span><span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ' › ' + esc(subN(e.c)) : ''}</span>` : '<span class="ph">Оберіть категорію</span>'}<span class="chev">${pickOpen ? '▴' : '▾'}</span></button>${pickOpen ? pickerHtml() : ''}</div>
    <div class="f"><label for="eN">${e.t === 'i' ? 'Від кого / звідки' : 'Магазин або назва'}</label><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Наприклад, робота' : 'Biedronka, Orlen, Netflix…'}" autocomplete="off"><div id="sugA"></div></div>`}
    <div class="two"><div class="f"><label for="eD">Дата</label><input id="eD" type="date" value="${esc(e.d)}"></div><div class="f"><label for="eW">Чия</label><select id="eW">${whoIds().map(i => `<option value="${esc(i)}"${i === e.who ? ' selected' : ''}>${esc(whoName(i))}</option>`).join('')}</select></div></div>
-   <div class="f"><span class="l">${tr ? 'З рахунку' : 'Рахунок'}</span>${accChips('ea', e.acc)}</div>
-   ${tr ? `<div class="f"><span class="l">На рахунок</span>${accChips('eto', e.to)}</div>` : ''}
-   <div class="f"><label for="eM">Нотатка</label><input id="eM" value="${esc(e.m)}" placeholder="Що саме, для кого…"></div>
-   <div class="f"><span class="l">Фото чеку</span><div class="phs">${e.phs.map((p, i) => `<div class="p"><img src="/_blob/${encodeURIComponent(p)}" alt="Фото" data-lb="${esc(p)}"><button data-phx="${i}" aria-label="Прибрати фото">×</button></div>`).join('')}${e.upl ? '<div class="addph"><div class="spin" style="width:24px;height:24px;margin:0;border-width:3px"></div></div>' : ''}${assets ? `<label class="addph" for="phIn">${I.cam}Додати</label>` : '<span class="muted">Фото недоступне у вашій ролі.</span>'}</div></div>
-   <div class="acts"><button class="btn a" id="eSave">Зберегти</button>${e.id ? `<button class="btn g" id="eDup">Копія</button><button class="btn r" id="eDel">Видалити</button>` : ''}</div>`;
+   <div class="f inl"><span class="l">${tr ? 'З рахунку' : 'Рахунок'}</span>${accChips('ea', e.acc)}</div>
+   ${tr ? `<div class="f inl"><span class="l">На рахунок</span>${accChips('eto', e.to)}</div>` : ''}
+   <div class="f"><label for="eM">Нотатка і фото чеку</label><div class="nr"><input id="eM" value="${esc(e.m)}" placeholder="Що саме, для кого…">${assets ? `<label class="addph" for="phIn" title="Додати фото чеку" aria-label="Додати фото чеку">${I.cam}Фото</label>` : ''}</div><div class="phs">${e.phs.map((p, i) => `<div class="p"><img src="/_blob/${encodeURIComponent(p)}" alt="Фото" data-lb="${esc(p)}"><button data-phx="${i}" aria-label="Прибрати фото">×</button></div>`).join('')}${e.upl ? '<div class="addph"><div class="spin" style="width:22px;height:22px;margin:0;border-width:3px"></div></div>' : ''}</div></div>
+   <div class="acts"><button class="btn a" id="eSave">Зберегти</button>${e.id ? `<button class="btn g" id="eDup">Копія</button><button class="btn r" id="eDel">Видалити</button>` : ''}</div></div>`;
 }
 function pickerHtml() {
   const cur = rc && rcPick >= 0 ? rc.rows[rcPick].c : ed ? ed.c : '', t = ed && ed.t === 'i' ? 'i' : 'e';

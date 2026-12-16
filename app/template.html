@@ -7,18 +7,18 @@
 <meta name="claude:search" content="Спільний трекер витрат і доходів для двох людей, схожий на Money Manager. Записи по днях, календар, місяці, статистика з круговою діаграмою і підкатегоріями, рахунки, ліміти й місячний аналіз. Витрату можна додати коротким текстом або фото чеку, який Claude розбирає по категоріях.">
 <meta name="apple-mobile-web-app-title" content="Бюджет">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f5f3ee,#0c1312);--card:light-dark(#ffffff,#151f1d);--soft:light-dark(#eeebe3,#1c2826);
---ink:light-dark(#13201e,#ebf1ee);--mut:light-dark(#68736f,#8d9e99);--line:light-dark(#e2ded4,#23302d);
---hd:light-dark(#0f5b52,#0e3a34);--hdink:#f2fbf8;--acc:#ff6a4d;--inc:light-dark(#1f8f66,#4fd19a);--exp:light-dark(#e2492d,#ff7b60);
+--bg:light-dark(#ffffff,#0b1726);--card:light-dark(#f3f8fc,#12233a);--soft:light-dark(#e6f0f8,#1a3050);
+--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#5a6b80,#93a6bd);--line:light-dark(#dbe6ef,#203651);
+--hd:light-dark(#4fb3e8,#123a5c);--hdink:light-dark(#0b2540,#e8f4fc);--acc:#ff7a1a;--inc:light-dark(#1f8a5b,#47c28a);--exp:light-dark(#d9541a,#ff9a55);
 --warn:#ffb020}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow:hidden}
-h2{font-family:Unbounded,Onest,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+h2{font-family:Outfit,Inter,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
 h3{font-size:16px;margin:20px 0 6px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -28,29 +28,34 @@ button{cursor:pointer}
 .pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .in{max-width:900px;margin:0 auto}
-header{background:var(--hd);color:var(--hdink);padding-top:max(6px,env(safe-area-inset-top))}
-.hr{display:flex;align-items:center;gap:4px;min-height:46px}
-.hr b{font:600 16px Unbounded,sans-serif;flex:1;text-align:center;white-space:nowrap}
+header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area-inset-top));position:relative;z-index:6}
+.hr{display:flex;align-items:center;gap:2px;min-height:46px}
+.hr b{font:600 17px Outfit,sans-serif;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:inherit;flex:none;padding:0}
 .ib:hover{background:rgba(127,127,127,.15)}
 .ib svg{width:22px;height:22px}
-.who{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.who button{flex:none;border:0;border-radius:999px;padding:0 14px;height:34px;background:rgba(255,255,255,.13);color:var(--hdink);font-weight:500;font-size:14px;display:flex;align-items:center;gap:7px}
-.who button[aria-pressed=true]{background:var(--hdink);color:#0f3d37}
+.whb{flex:none;border:0;border-radius:999px;height:34px;padding:0 10px 0 12px;background:rgba(255,255,255,.28);color:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;max-width:42%}
+.whb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .whb{background:rgba(255,255,255,.1)}}
+:root[data-theme=dark] .whb{background:rgba(255,255,255,.1)}
+.whm{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(48px + max(4px,env(safe-area-inset-top)));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);padding:6px;min-width:180px;z-index:10}
+.whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
+.whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border:0;background:rgba(0,0,0,.16);color:inherit;border-radius:16px 16px 0 0;padding:10px 6px 6px;text-align:center}
-.sum span{display:block;font-size:13px;opacity:.8}
-.sum b{font:600 clamp(14px,4vw,18px) Unbounded,sans-serif;white-space:nowrap}
-.sum .i{color:#8ff0c4}.sum .e{color:#ffb4a3}
-.sum i{grid-column:1/-1;font-style:normal;font-size:12px;opacity:.75;margin-top:3px}
-.lim{background:rgba(0,0,0,.16);padding:2px 14px 12px}
-.lim .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px;padding:6px 0}
-.lim .t{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
-.lim .t i{display:block;height:100%;background:#8ff0c4;border-radius:4px}
+.sum{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;background:transparent;color:inherit;padding:2px 4px 9px;font-size:14px;flex-wrap:wrap;row-gap:2px}
+.sum span{opacity:.75;margin-right:4px}
+.sum b{font:600 15px Outfit,sans-serif;white-space:nowrap}
+.sum i{font-style:normal;opacity:.8}
+.sum i.w{opacity:1;color:light-dark(#8a1f00,#ffb27a);font-weight:600}
+.lim{padding:0 4px 12px}
+.lim .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px;padding:5px 0}
+.lim .t{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lim .t{background:rgba(255,255,255,.12)}}
+.lim .t i{display:block;height:100%;background:var(--hdink);border-radius:4px}
 .lim .t i.o{background:var(--acc)}.lim .t i.w{background:var(--warn)}
 .lnk{color:inherit;text-decoration:underline;cursor:pointer;background:none;border:0;padding:6px 0;font-size:14px}
 .tabs{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;border:0;background:none;padding:7px 0 8px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut)}
+.tabs button{flex:1;border:0;background:none;padding:7px 1px 8px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;color:var(--mut)}
 .tabs svg{width:23px;height:23px}
 .tabs [aria-selected=true]{color:var(--acc);font-weight:600}
 .subt{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:3}
@@ -66,7 +71,7 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(6px,env(safe-area
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .dh{display:flex;align-items:center;gap:10px;padding:16px 0 6px;border-bottom:1px solid var(--line)}
-.dh .d{font:700 24px Unbounded,sans-serif}
+.dh .d{font:700 24px Outfit,sans-serif}
 .dh .w{font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;color:var(--mut)}
 .dh .w.we{background:#4c8dff;color:#fff}
 .dh .s{margin-left:auto;display:flex;gap:16px;font-size:15px;font-weight:600}
@@ -81,8 +86,8 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(6px,env(safe-area
 .tx .m b em{font-style:normal;font-weight:400;color:var(--mut);margin-left:6px}
 .tx .m span{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .tx .m svg{width:15px;height:15px;flex:none}
-.tx .a{font:600 14px Unbounded,sans-serif;white-space:nowrap;text-align:right}
-.tx .a small{display:block;font:400 12px Onest,sans-serif;color:var(--mut)}
+.tx .a{font:600 14px Outfit,sans-serif;white-space:nowrap;text-align:right}
+.tx .a small{display:block;font:400 12px Inter,sans-serif;color:var(--mut)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);margin-top:10px;background:var(--card)}
 .cal .h{font-size:12px;text-align:center;padding:6px 0;color:var(--mut);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cal button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;min-height:66px;padding:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left}
@@ -92,14 +97,14 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(6px,env(safe-area
 .cal .dn{font-size:13px;font-weight:600}
 .cal .v{font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;font-weight:600;display:block}
 .mo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;align-items:center}
-.mo b{font:600 16px Unbounded,sans-serif}
+.mo b{font:600 16px Outfit,sans-serif}
 .mo span{font-size:13px;color:var(--mut)}
 .mo .a{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
 .mo .a small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
 .kp div{background:var(--card);border-radius:16px;padding:12px 14px}
 .kp span{font-size:13px;color:var(--mut);display:block}
-.kp b{font:600 19px Unbounded,sans-serif;white-space:nowrap}
+.kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
 .kp small{font-size:13px;color:var(--mut)}
 .box{background:var(--card);border-radius:18px;padding:4px 16px;margin:10px 0}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin:12px 0}
@@ -111,9 +116,8 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(6px,env(safe-area
 button.cr:hover{background:var(--soft)}
 .pc{font-size:13px;font-weight:700;border-radius:7px;padding:3px 0;width:3.4em;text-align:center;color:#111}
 .cr .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cr .a{font:600 14px Unbounded,sans-serif;white-space:nowrap}
+.cr .a{font:600 14px Outfit,sans-serif;white-space:nowrap}
 .back{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--acc);font-weight:600;padding:10px 0;min-height:44px}
-.line{width:100%;display:block;margin:6px 0;overflow:visible}
 .bar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--inc)}
 .bar i.p{background:var(--line)}
@@ -131,10 +135,10 @@ button.cr:hover{background:var(--soft)}
 .btn.s{min-height:40px;padding:0 14px;font-size:14px}
 .muted{color:var(--mut);font-size:14px}
 .empty{text-align:center;padding:48px 10px;color:var(--mut)}
-.empty b{display:block;font:600 17px Unbounded,sans-serif;color:var(--ink);margin-bottom:8px}
+.empty b{display:block;font:600 17px Outfit,sans-serif;color:var(--ink);margin-bottom:8px}
 .acg{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;padding:16px 0 6px}
 .ac{display:flex;justify-content:space-between;width:100%;border:0;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:6px;text-align:left;font-weight:500}
-.ac b{font:600 14px Unbounded,sans-serif}
+.ac b{font:600 14px Outfit,sans-serif}
 .neg{color:var(--exp)}.pos{color:var(--inc)}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:500}
 .menu button span{color:var(--mut);font-size:14px;font-weight:400}
@@ -149,7 +153,7 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .f input,.f select{height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card);font-size:16px;width:100%}
 .f input:focus,.f select:focus{border-color:var(--acc);outline:0}
 .amt{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:0 10px}
-.amt #eA{font:600 22px Unbounded,sans-serif;height:56px}
+.amt #eA{font:600 22px Outfit,sans-serif;height:56px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .pickb{display:flex;align-items:center;gap:10px;min-height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card);text-align:left;width:100%}
 .pickb .ph{color:var(--mut)}
@@ -203,15 +207,16 @@ claude-share{display:contents}
  <header>
   <div class="pad in">
    <div class="hr">
+    <button class="ib" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <button class="ib" id="prevM" aria-label="Попередній період"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <b id="mLabel">…</b>
     <button class="ib" id="nextM" aria-label="Наступний період"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
-    <claude-share></claude-share>
+    <button class="whb" id="whoB" aria-haspopup="true" aria-expanded="false" aria-label="Чиї записи"></button>
    </div>
-   <div class="who" id="who" role="group" aria-label="Чиї записи"></div>
    <button class="sum" id="sum" aria-expanded="false" aria-controls="lim"></button>
    <div class="lim" id="lim" hidden></div>
   </div>
+  <div class="whm" id="whoM" hidden role="menu"></div>
  </header>
  <main id="main"><div id="subt"></div><div class="pad in" id="view"><div class="empty"><b>Завантажую…</b></div></div><div style="height:90px"></div></main>
  <div class="comp" id="comp">
@@ -228,7 +233,7 @@ claude-share{display:contents}
   <button data-t="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Статистика</button>
   <button data-t="bud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Бюджет</button>
   <button data-t="acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Рахунки</button>
-  <button data-t="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Ще</button>
+  <button data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Налаштування</button>
  </nav>
 </div>
 <dialog id="sheet"><div class="sh" id="sb"></div></dialog>
@@ -239,11 +244,11 @@ claude-share{display:contents}
 <script>
 {
 const DEF_CATS = /*CATS*/;
-const PAL = ['#ff6a4d','#ffa23a','#f5cd2f','#a6d44c','#3fbf8a','#2bb3c0','#4c8dff','#8a6cff','#d45bd1','#ff5f8f','#c28a5a','#8fa3a0','#e86a3a','#5fc4e8','#b0e05a','#ff8fb8','#9b8cff','#e0b84a','#4fd1b0','#d97a7a'];
+const PAL = ['#ff7a1a','#ffa23a','#f5cd2f','#a6d44c','#3fbf8a','#2bb3c0','#4c8dff','#8a6cff','#d45bd1','#ff5f8f','#c28a5a','#8fa3a0','#e86a3a','#5fc4e8','#b0e05a','#ff8fb8','#9b8cff','#e0b84a','#4fd1b0','#d97a7a'];
 const MON = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 const MONS = ['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
 const WD = ['пн','вт','ср','чт','пт','сб','нд'];
-const PCOL = ['#ff6a4d','#4c8dff','#3fbf8a','#d45bd1','#f5cd2f','#2bb3c0'];
+const PCOL = ['#ff7a1a','#4c8dff','#3fbf8a','#d45bd1','#f5cd2f','#2bb3c0'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -266,7 +271,12 @@ const I = {
 };
 
 /* ---------- state ---------- */
-const S = { tab: 'rec', sub: 'day', month: curM(), per: 'm', who: 'all', st: 'e', drill: '', drillSub: '', day: '', q: '', searching: false, limOpen: false, acc: '' };
+const S = { tab: 'rec', sub: 'day', month: curM(), per: 'm', who: 'all', st: 'e', drill: '', drillSub: '', day: '', q: '', searching: false, limOpen: false, acc: '', whoOpen: false };
+const NAV = [];
+const NAVK = ['tab', 'sub', 'month', 'per', 'st', 'drill', 'drillSub', 'acc', 'day', 'searching'];
+const snap = () => Object.fromEntries(NAVK.map(k => [k, S[k]]));
+function push() { const v = snap(), t = NAV[NAV.length - 1]; if (!t || JSON.stringify(t) !== JSON.stringify(v)) NAV.push(v); if (NAV.length > 40) NAV.shift(); }
+function goBack() { S.limOpen = false; S.whoOpen = false; if (NAV.length) Object.assign(S, NAV.pop()); else if (S.searching) S.searching = false; else if (S.drillSub) S.drillSub = ''; else if (S.drill) S.drill = ''; else if (S.acc) S.acc = ''; $('main').scrollTop = 0; render(true); }
 let db = null, user = null, sample = null, assets = null, me = null, canWrite = true;
 const txDocs = new Map(), hist = new Map();
 let people = {}, budgets = {}, rates = { USD: 3.64, EUR: 4.25, UAH: 0.088 }, reports = {}, ownerId = null, profs = {};
@@ -319,18 +329,28 @@ function limits(l, k) {
 
 /* ---------- header ---------- */
 const yearMode = () => S.tab === 'st' && S.per === 'y';
+const TITLES = { acc: 'Рахунки', more: 'Налаштування' };
+const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching);
 function rHeader() {
-  $('mLabel').textContent = yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
+  const per = ['rec', 'st', 'bud'].includes(S.tab);
+  $('mLabel').textContent = !per ? TITLES[S.tab] : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
   $('todayL').textContent = today().slice(8) + '.' + today().slice(5, 7);
-  $('who').innerHTML = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)])).map(([i, n]) => `<button data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `<span class="dot" style="background:${esc(whoCol(i))}"></span>` : ''}${esc(n)}</button>`).join('');
+  $('back').hidden = !canBack();
+  ['prevM', 'nextM'].forEach(i => $(i).hidden = !per);
+  const opts = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)]));
+  const curN = (opts.find(o => o[0] === S.who) || opts[0])[1];
+  $('whoB').innerHTML = `${S.who !== 'all' ? `<i class="dot" style="background:${esc(whoCol(S.who))}"></i>` : ''}<span>${esc(curN)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
+  $('whoB').setAttribute('aria-expanded', S.whoOpen);
+  $('whoM').hidden = !S.whoOpen;
+  if (S.whoOpen) $('whoM').innerHTML = opts.map(([i, n]) => `<button role="menuitemradio" data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `<i class="dot" style="background:${esc(whoCol(i))}"></i>` : '<i class="dot" style="background:conic-gradient(var(--acc) 0 50%,#4c8dff 0)"></i>'}${esc(n)}</button>`).join('');
   const l = inPer(mine(), S.month, yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(inPer(mine(), S.month, 'm'), S.month), bad = L.filter(x => x.st !== 'ok').length;
-  $('sum').innerHTML = `<div><span>Дохід</span><b class="i">${num(inc)}</b></div><div><span>Витрати</span><b class="e">${num(ex)}</b></div><div><span>Разом</span><b>${num(inc - ex)}</b></div><i>${S.limOpen ? 'Сховати ▴' : L.length ? (bad ? `Ліміти: ${bad} під загрозою ▾` : 'Ліміти в нормі ▾') : 'Ліміти ▾'}</i>`;
-  const per = ['rec', 'st', 'bud'].includes(S.tab);
-  ['prevM', 'nextM', 'mLabel', 'sum'].forEach(i => $(i).hidden = !per);
+  $('sum').hidden = !per;
+  $('sum').innerHTML = `<span><span>Дохід</span><b>${num(inc)}</b></span><span><span>Витрати</span><b>${num(ex)}</b></span><span><span>Разом</span><b>${num(inc - ex)}</b></span><i class="${bad && !S.limOpen ? 'w' : ''}">${S.limOpen ? '▴' : bad ? `⚠ ${bad} ▾` : '▾'}</i>`;
   $('sum').setAttribute('aria-expanded', S.limOpen);
+  $('sum').setAttribute('aria-label', `Дохід ${num(inc)}, витрати ${num(ex)}. ${S.limOpen ? 'Сховати ліміти' : 'Показати ліміти' + (bad ? `, під загрозою: ${bad}` : '')}`);
   $('lim').hidden = !S.limOpen || !per;
-  if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<div class="l"><span>${esc(icon(x.c))} ${esc(subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)}</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></div>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет і аналіз місяця →</button>`;
+  if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<div class="l"><span>${esc(icon(x.c))} ${esc(subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)}</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></div>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
 }
 
 /* ---------- render ---------- */
@@ -391,9 +411,9 @@ function rRec() {
       h += `<button class="mo" data-month="${k}"><span><b>${MON[i - 1]}</b><br><span>1.${pad(i)} – ${daysIn(k)}.${pad(i)}</span></span><span class="a inc">${num(inc, 1)}</span><span class="a exp">${num(e, 1)}<small>${num(inc - e, 1)}</small></span></button>`; }
   }
   if (S.sub === 'sum') {
-    const e = tot(l, 'e'), inc = tot(l, 'i'), prev = tot(inPer(mine(), addM(S.month, -1), 'm'), 'e'), p = pct(e, prev);
+    const e = tot(l, 'e'), inc = tot(l, 'i');
     const days = S.month === curM() ? +today().slice(8) : daysIn(S.month);
-    h += `<div class="kp"><div><span>Витрати</span><b class="exp">${num(e)}</b><small>${p === null ? '' : (p > 0 ? '+' : '') + p + '% до минулого'}</small></div><div><span>Дохід</span><b class="inc">${num(inc)}</b></div><div><span>В середньому за день</span><b>${num(e / days)}</b></div><div><span>Записів</span><b>${l.length}</b></div></div>`;
+    h += `<div class="kp"><div><span>Витрати</span><b class="exp">${num(e)}</b></div><div><span>Дохід</span><b class="inc">${num(inc)}</b></div><div><span>В середньому за день</span><b>${num(e / days)}</b></div><div><span>Записів</span><b>${l.length}</b></div></div>`;
     const ba = {}; l.filter(x => x.t === 'e').forEach(x => ba[x.acc] = (ba[x.acc] || 0) + x.a);
     h += `<h2>Рахунки</h2><div class="box">${Object.entries(ba).map(([a, v]) => `<div class="lr"><div class="h"><span>${esc(accN(a))}</span><b>${zl(v, 1)}</b></div><div class="bar"><i style="width:${v / e * 100}%;background:var(--exp)"></i></div></div>`).join('') || '<p class="muted">—</p>'}</div>`;
     const bc = Object.entries(byCat(l, 'e', true)).sort((a, b) => b[1] - a[1]);
@@ -405,43 +425,29 @@ function rRec() {
 function donut(entries, total) {
   const R = 70, C = 2 * Math.PI * R; let off = 0;
   const segs = entries.map(([c, v]) => { const len = v / total * C, s = `<circle r="${R}" cx="100" cy="100" fill="none" stroke="${COL[c] || '#999'}" stroke-width="38" stroke-dasharray="${Math.max(0.5, len - 1.2)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`; off += len; return s; }).join('');
-  return `<div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="Розподіл по категоріях">${segs}<text x="100" y="95" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${S.st === 'e' ? 'витрати' : 'доходи'}</text><text x="100" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" font-family="Unbounded,sans-serif">${esc(num(total))}</text></svg></div>`;
+  return `<div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="Розподіл по категоріях">${segs}<text x="100" y="95" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${S.st === 'e' ? 'витрати' : 'доходи'}</text><text x="100" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" font-family="Outfit,sans-serif">${esc(num(total))}</text></svg></div>`;
 }
 const catSum = (id, l) => l.reduce((s, x) => s + (x.t === S.st && (x.c === id || topOf(x.c) === id) ? x.a : 0), 0);
-function lineChart(id) {
-  const el = $('lc'); if (!el) return;
-  const ks = []; for (let i = 6; i >= 0; i--) ks.push(addM(S.month, -i));
-  const vals = ks.map(k => catSum(id, inPer(mine(), k, 'm')));
-  const W = el.clientWidth || 340, H = 150, p = 26, max = Math.max(1, ...vals), col = COL[topOf(id)] || 'var(--acc)';
-  const xs = i => p + i * (W - 2 * p) / 6, ys = v => 30 + (H - 62) * (1 - v / max);
-  el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.setAttribute('height', H);
-  el.innerHTML = `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${vals.map((v, i) => xs(i) + ',' + ys(v)).join(' ')}"/>` +
-    vals.map((v, i) => `<circle cx="${xs(i)}" cy="${ys(v)}" r="${i === 6 ? 6 : 4}" fill="${i === 6 ? 'var(--bg)' : col}" stroke="${col}" stroke-width="3"/><text x="${xs(i)}" y="${ys(v) - 11}" text-anchor="middle" font-size="11" fill="currentColor" opacity="${i === 6 ? 1 : .7}">${esc(num(v))}</text><text x="${xs(i)}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${i === 6 ? 'var(--acc)' : 'currentColor'}" opacity=".85">${MONS[+ks[i].slice(5) - 1]}</text>`).join('');
-}
 function rSt() {
   $('subt').innerHTML = subTabs([['m', 'Місяць'], ['y', 'Рік']], S.per);
   const l = inPer(mine(), S.month, S.per);
   let h = `<div class="seg"><button data-stt="e" aria-pressed="${S.st === 'e'}">Витрати ${num(tot(l, 'e'))}</button><button data-stt="i" aria-pressed="${S.st === 'i'}">Дохід ${num(tot(l, 'i'))}</button></div>`;
   if (S.drill) {
     const c = S.drill, cl = l.filter(x => x.t === S.st && topOf(x.c) === c), total = tot(cl, S.st);
-    h += `<button class="back" data-drill="">${I.back} Усі категорії</button><h2 style="margin-top:0">${esc(icon(c))} ${esc(topN(c))} · ${zl(total, 1)}</h2><svg class="line" id="lc" role="img" aria-label="Динаміка за 7 місяців"></svg>`;
+    h += `<h2 style="margin-top:6px">${esc(icon(c))} ${esc(topN(c))} · ${zl(total, 1)}</h2>`;
     if (S.drillSub) {
       const sl = cl.filter(x => x.c === S.drillSub);
-      h += `<button class="back" data-dsub="">${I.back} ${esc(topN(c))}</button><h3 style="margin-top:0">${esc(subN(S.drillSub) || 'Без підкатегорії')} · ${zl(tot(sl, S.st), 1)}</h3>${dayBlocks(sl)}`;
+      h += `<h3 style="margin-top:0">${esc(subN(S.drillSub) || 'Без підкатегорії')} · ${zl(tot(sl, S.st), 1)}</h3>${dayBlocks(sl)}`;
     } else {
       const subs = Object.entries(byCat(cl, S.st, false)).sort((a, b) => b[1] - a[1]);
       h += subs.map(([s, v], i) => `<button class="cr" data-dsub="${esc(s)}"><span class="pc" style="background:${PAL[i % PAL.length]}">${Math.round(v / total * 100)}%</span><span class="nm">${esc(subN(s) || 'Без підкатегорії')}</span><span class="a">${num(v, 1)}</span></button>`).join('');
       (TOP[c] ? TOP[c].s : []).filter(s => !subs.find(z => z[0] === s.id) && !s.hid).forEach(s => h += `<div class="cr" style="opacity:.5"><span class="pc" style="background:var(--soft);color:var(--mut)">0%</span><span class="nm">${esc(s.n)}</span><span class="a">0</span></div>`);
     }
-    setView(h); lineChart(S.drillSub || c); return;
+    setView(h); return;
   }
   const ents = Object.entries(byCat(l, S.st, true)).sort((a, b) => b[1] - a[1]), total = tot(l, S.st);
   if (!ents.length) { setView(h + `<div class="empty"><b>Немає ${S.st === 'e' ? 'витрат' : 'доходів'} за цей період</b></div>`); return; }
   h += donut(ents, total) + ents.map(([c, v]) => `<button class="cr" data-drill="${esc(c)}"><span class="pc" style="background:${COL[c]}">${Math.round(v / total * 100)}%</span><span class="nm">${esc(icon(c))} ${esc(topN(c))}</span><span class="a">${num(v, 1)}</span></button>`).join('');
-  if (S.per === 'y') {
-    const y = S.month.slice(0, 4), ms = MONS.map((_, i) => tot(inPer(mine(), y + '-' + pad(i + 1), 'm'), S.st)), mx = Math.max(1, ...ms);
-    h += `<h2>По місяцях</h2><div style="display:flex;align-items:flex-end;gap:4px;height:150px">${ms.map((v, i) => `<button data-month="${y}-${pad(i + 1)}" aria-label="${MON[i]}: ${num(v)}" style="flex:1;border:0;background:none;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><i style="width:100%;max-width:30px;border-radius:5px 5px 0 0;height:${v / mx * 80}%;background:${S.st === 'e' ? 'var(--exp)' : 'var(--inc)'};opacity:${S.month.slice(5) === pad(i + 1) ? 1 : .55}"></i><small class="muted" style="font-size:11px">${MONS[i]}</small></button>`).join('')}</div>`;
-  }
   setView(h);
 }
 function rBud() {
@@ -449,13 +455,7 @@ function rBud() {
   const k = S.month, l = inPer(mine(), k, 'm'), L = limits(l, k), isCur = k === curM();
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Ліміти: ${MON[+k.slice(5) - 1].toLowerCase()}</h2><button class="btn g s" id="editLim">Змінити</button></div>`;
   h += L.length ? `<div class="box">${L.map(x => `<button class="lr" data-drill="${esc(topOf(x.c))}"><div class="h"><span>${esc(icon(x.c))} ${esc(catName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">За цим темпом буде ${zl(x.proj)}</span>` : `Лишилось ${zl(x.l - x.s)}`}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
-  const pm = [1, 2, 3].map(i => inPer(mine(), addM(k, -i), 'm')).filter(z => z.length);
-  const ex = tot(l, 'e'), inc = tot(l, 'i'), prev = tot(inPer(mine(), addM(k, -1), 'm'), 'e'), avg = pm.length ? pm.reduce((s, z) => s + tot(z, 'e'), 0) / pm.length : 0, pa = pct(ex, avg), pp = pct(ex, prev);
-  h += `<h2>Аналіз місяця</h2><p style="font:600 18px/1.3 Unbounded,sans-serif;margin:4px 0 10px">${esc(MON[+k.slice(5) - 1])}${isCur ? ' (поки що)' : ''}: ${zl(ex)}${pa === null ? '' : pa > 3 ? `, на ${pa}% більше за звичайний` : pa < -3 ? `, на ${-pa}% менше за звичайний` : ', як зазвичай'}</p>
-   <div class="kp"><div><span>До минулого</span><b class="${pp > 0 ? 'exp' : 'inc'}">${pp === null ? '—' : (pp > 0 ? '+' : '') + pp + '%'}</b><small>${zl(prev)}</small></div><div><span>Середнє ${pm.length} міс.</span><b>${num(avg)}</b></div><div><span>Відкладено</span><b>${inc ? Math.round((1 - ex / inc) * 100) + '%' : '—'}</b><small>${inc ? '' : 'доходи не внесено'}</small></div></div>`;
-  const cats = byCat(l, 'e', true), avgC = {}; pm.forEach(z => { const b = byCat(z, 'e', true); for (const c in b) avgC[c] = (avgC[c] || 0) + b[c] / pm.length; });
-  const diffs = Object.keys({ ...cats, ...avgC }).map(c => ({ c, v: cats[c] || 0, a: avgC[c] || 0 })).sort((x, y) => (y.v - y.a) - (x.v - x.a)), mx = Math.max(1, ...diffs.map(d => Math.max(d.v, d.a)));
-  h += `<h3>Проти середнього</h3><p class="muted" style="margin:0">Кольорова смуга: цей місяць, сіра: середнє.</p><div class="box">${diffs.slice(0, 10).map(d => { const df = d.v - d.a; return `<button class="lr" data-drill="${esc(d.c)}"><div class="h"><span>${esc(icon(d.c))} ${esc(topN(d.c))}</span><b class="${df > 0 ? 'exp' : 'inc'}">${df > 0 ? '+' : '−'}${num(Math.abs(df))}</b></div><div class="bar"><i class="p" style="width:${d.a / mx * 100}%"></i><i style="width:${d.v / mx * 100}%;background:${COL[d.c]}"></i></div><small>${zl(d.v)} проти ${zl(d.a)}</small></button>`; }).join('')}</div>`;
+  const ex = tot(l, 'e');
   const pw = {}; l.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
   if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><div class="box">${Object.entries(pw).map(([w, v]) => `<div class="lr"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / ex * 100)}%</b></div><div class="bar"><i style="width:${v / ex * 100}%;background:${esc(whoCol(w))}"></i></div></div>`).join('')}</div>`;
   const rk = (S.who === 'all' ? 'all' : S.who) + '_' + k, rep = reports[rk];
@@ -486,7 +486,7 @@ function rAcc() {
   $('subt').innerHTML = '';
   if (S.acc) {
     const l = inPer(mine(), S.month, 'm').filter(x => x.acc === S.acc || x.to === S.acc);
-    setView(`<button class="back" data-acc="">${I.back} Рахунки</button><h2 style="margin-top:0">${esc(accN(S.acc))} · ${zl(balance(S.acc), 1)}</h2><p class="muted">Записи за ${MON[+S.month.slice(5) - 1].toLowerCase()}</p>${dayBlocks(l) || '<p class="muted">Немає записів.</p>'}`); return;
+    setView(`<h2 style="margin-top:6px">${esc(accN(S.acc))} · ${zl(balance(S.acc), 1)}</h2><p class="muted">Записи за ${MON[+S.month.slice(5) - 1].toLowerCase()}</p>${dayBlocks(l) || '<p class="muted">Немає записів.</p>'}`); return;
   }
   const bs = ACCS.map(a => ({ ...a, b: balance(a.id) })), cap = bs.filter(a => a.b > 0).reduce((s, a) => s + a.b, 0), debt = bs.filter(a => a.b < 0).reduce((s, a) => s + a.b, 0);
   const groups = {}; bs.forEach(a => (groups[a.g || 'Інше'] = groups[a.g || 'Інше'] || []).push(a));
@@ -503,8 +503,8 @@ function rMore() {
    <button data-m="accs">Рахунки <span>${ACCS.length}</span></button>
    <button id="editLim">Ліміти <span>${Object.keys(budgets).length}</span></button>
    <button data-m="rates">Курси валют <span>UAH, USD, EUR</span></button></div>
-   <h2>Іконка на екрані телефону</h2><div class="howto"><b>iPhone</b><ol><li>Скопіюйте посилання на цей додаток (кнопка «Поділитися» вгорі › «Копіювати посилання») і відкрийте його в Safari. Увійдіть у claude.ai, якщо попросить.</li><li>У Safari натисніть кнопку «Поділитися» (квадрат зі стрілкою).</li><li>Оберіть «На екран „Додому“», назвіть «Бюджет» і натисніть «Додати».</li></ol><b>Android</b><ol><li>Відкрийте посилання в Chrome і увійдіть у claude.ai.</li><li>Меню ⋮ › «Додати на головний екран».</li></ol></div>
-   <h2>Як підключити другу людину</h2><div class="howto">Натисніть «Поділитися» вгорі сторінки, додайте її пошту з роллю Contributor або Editor. Кожен вносить записи під своїм ім'ям, а «Разом» показує спільну суму.</div>`);
+   <h2>Іконка на екрані телефону</h2><div class="howto"><b>iPhone</b><ol><li>Скопіюйте посилання на цей додаток (кнопка «Поділитися» внизу цієї сторінки › «Копіювати посилання») і відкрийте його в Safari. Увійдіть у claude.ai, якщо попросить.</li><li>У Safari натисніть кнопку «Поділитися» (квадрат зі стрілкою).</li><li>Оберіть «На екран „Додому“», назвіть «Бюджет» і натисніть «Додати».</li></ol><b>Android</b><ol><li>Відкрийте посилання в Chrome і увійдіть у claude.ai.</li><li>Меню ⋮ › «Додати на головний екран».</li></ol></div>
+   <h2>Як підключити другу людину</h2><div class="howto"><p style="margin:0 0 10px"><claude-share></claude-share></p>Натисніть «Поділитися», додайте її пошту з роллю Contributor або Editor. Кожен вносить записи під своїм ім'ям, а «Разом» показує спільну суму.</div>`);
 }
 
 /* ---------- entry sheet ---------- */
@@ -668,22 +668,25 @@ function readRc() { if (!rc || rc.busy || !$('rS')) return; rc.store = $('rS').v
 document.addEventListener('click', async ev => {
   const img = ev.target.closest('[data-lb]'); if (img) { $('lbi').src = '/_blob/' + encodeURIComponent(img.dataset.lb); $('lb').hidden = false; return; }
   if (ev.target.closest('#lb')) { $('lb').hidden = true; return; }
+  if (S.whoOpen && !ev.target.closest('#whoM,#whoB')) { S.whoOpen = false; rHeader(); }
   const b = ev.target.closest('button'); if (!b || b.closest('form[method=dialog]')) return;
   const D = b.dataset, inSheet = !!b.closest('#sheet');
   if (!inSheet) {
-    if (b.closest('#tabs')) { S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
-    if (D.w) { S.who = D.w; render(true); return; }
+    if (b.id === 'back') { goBack(); return; }
+    if (b.id === 'whoB') { S.whoOpen = !S.whoOpen; rHeader(); return; }
+    if (b.closest('#tabs')) { if (S.tab !== D.t || S.drill || S.acc) push(); S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
+    if (D.w) { S.who = D.w; S.whoOpen = false; render(true); return; }
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
     if (b.id === 'sum') { S.limOpen = !S.limOpen; rHeader(); return; }
-    if (D.go) { S.tab = D.go; S.limOpen = false; render(true); return; }
-    if (D.sub) { if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else { S.sub = D.sub; S.searching = false; } render(true); return; }
-    if (b.id === 'srch') { S.searching = !S.searching; S.q = ''; S.focusQ = S.searching; render(true); return; }
+    if (D.go) { push(); S.tab = D.go; S.limOpen = false; render(true); return; }
+    if (D.sub) { push(); if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else { S.sub = D.sub; S.searching = false; } render(true); return; }
+    if (b.id === 'srch') { if (!S.searching) push(); S.searching = !S.searching; S.q = ''; S.focusQ = S.searching; render(true); return; }
     if (D.day) { S.day = S.day === D.day ? '' : D.day; render(true); return; }
-    if (D.month) { S.month = D.month; if (S.tab === 'rec') S.sub = 'day'; else S.per = 'm'; $('main').scrollTop = 0; render(true); return; }
-    if (D.drill !== undefined) { S.drill = D.drill; S.drillSub = ''; if (S.tab !== 'st') { S.tab = 'st'; S.per = 'm'; S.st = 'e'; } $('main').scrollTop = 0; render(true); return; }
-    if (D.dsub !== undefined) { S.drillSub = D.dsub; render(true); return; }
+    if (D.month) { push(); S.month = D.month; if (S.tab === 'rec') S.sub = 'day'; else S.per = 'm'; $('main').scrollTop = 0; render(true); return; }
+    if (D.drill !== undefined) { push(); S.drill = D.drill; S.drillSub = ''; if (S.tab !== 'st') { S.tab = 'st'; S.per = 'm'; S.st = 'e'; } $('main').scrollTop = 0; render(true); return; }
+    if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }
     if (D.stt) { S.st = D.stt; S.drill = ''; render(true); return; }
-    if (D.acc !== undefined) { S.acc = D.acc; render(true); return; }
+    if (D.acc !== undefined) { push(); S.acc = D.acc; render(true); return; }
     if (D.e) { const x = all().find(z => z.id === D.e); if (x) openEdit(x); return; }
     if (b.id === 'fab') { openEdit(null); return; }
     if (b.id === 'aiGo') { runAi(S.month); return; }

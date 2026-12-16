@@ -326,8 +326,10 @@ function rHeader() {
   const l = inPer(mine(), S.month, yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(inPer(mine(), S.month, 'm'), S.month), bad = L.filter(x => x.st !== 'ok').length;
   $('sum').innerHTML = `<div><span>Дохід</span><b class="i">${num(inc)}</b></div><div><span>Витрати</span><b class="e">${num(ex)}</b></div><div><span>Разом</span><b>${num(inc - ex)}</b></div><i>${S.limOpen ? 'Сховати ▴' : L.length ? (bad ? `Ліміти: ${bad} під загрозою ▾` : 'Ліміти в нормі ▾') : 'Ліміти ▾'}</i>`;
+  const per = ['rec', 'st', 'bud'].includes(S.tab);
+  ['prevM', 'nextM', 'mLabel', 'sum'].forEach(i => $(i).hidden = !per);
   $('sum').setAttribute('aria-expanded', S.limOpen);
-  $('lim').hidden = !S.limOpen;
+  $('lim').hidden = !S.limOpen || !per;
   if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<div class="l"><span>${esc(icon(x.c))} ${esc(subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)}</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></div>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет і аналіз місяця →</button>`;
 }
 

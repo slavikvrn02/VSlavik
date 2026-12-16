@@ -264,6 +264,7 @@ const num = (n, d) => (Math.round((n || 0) * 100) / 100).toLocaleString('uk-UA',
 const zl = (n, d) => num(n, d) + ' zł';
 const pct = (a, b) => b ? Math.round((a / b - 1) * 100) : null;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtA = v => { const n = pf(v); return v === '' || v == null || isNaN(n) ? '' : n.toFixed(2).replace('.', ','); };
 const pf = v => parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.'));
 const I = {
   img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',
@@ -524,7 +525,7 @@ function drawEdit() {
   const accChips = (k, sel) => `<div class="chips">${ACCS.map(a => `<button data-${k}="${esc(a.id)}" aria-pressed="${sel === a.id}">${esc(a.n)}</button>`).join('')}</div>`;
   $('sb').innerHTML = `<div class="shh"><h2>${e.id ? 'Запис' : 'Новий запис'}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>
    <div class="seg">${[['e', 'Витрата'], ['i', 'Дохід'], ['tr', 'Переказ']].map(([k, n]) => `<button data-et="${k}" aria-pressed="${e.t === k}">${n}</button>`).join('')}</div>
-   <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a)}" placeholder="0"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
+   <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(fmtA(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a))}" placeholder="0,00"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
    ${tr ? '' : `<div class="f"><span class="l">Категорія</span><button class="pickb" id="pk">${e.c ? `<span style="font-size:20px">${esc(icon(e.c))}</span><span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ' › ' + esc(subN(e.c)) : ''}</span>` : '<span class="ph">Оберіть категорію</span>'}<span class="chev">${pickOpen ? '▴' : '▾'}</span></button>${pickOpen ? pickerHtml() : ''}</div>
    <div class="f"><label for="eN">${e.t === 'i' ? 'Від кого / звідки' : 'Магазин або назва'}</label><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Наприклад, робота' : 'Biedronka, Orlen, Netflix…'}" autocomplete="off"><div id="sugA"></div></div>`}
    <div class="two"><div class="f"><label for="eD">Дата</label><input id="eD" type="date" value="${esc(e.d)}"></div><div class="f"><label for="eW">Чия</label><select id="eW">${whoIds().map(i => `<option value="${esc(i)}"${i === e.who ? ' selected' : ''}>${esc(whoName(i))}</option>`).join('')}</select></div></div>
@@ -657,7 +658,7 @@ function drawRc() {
   $('sb').innerHTML = `<div class="shh"><h2>Чек</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><img class="prev" src="${r.purl}" alt="Фото чеку">` + (r.busy ? '<div class="spin"></div><p class="muted" style="text-align:center">Claude читає чек і розкладає покупки по категоріях…</p>' : `
    ${r.err ? `<p class="exp">${esc(r.err)}</p>` : ''}
    <div class="two"><div class="f"><label for="rS">Магазин</label><input id="rS" value="${esc(r.store)}"></div><div class="f"><label for="rD">Дата</label><input id="rD" type="date" value="${esc(r.d)}"></div></div>
-   ${r.rows.map((x, i) => `<div class="rc"><button class="pickb" data-rpk="${i}">${x.c ? `${esc(icon(x.c))} <span>${esc(subN(x.c) || topN(x.c))}</span>` : '<span class="ph">Категорія</span>'}</button><input data-ra="${i}" inputmode="decimal" value="${esc(x.a)}" aria-label="Сума"><button class="ib" data-rx="${i}" aria-label="Прибрати">×</button>${x.it ? `<div class="it">${esc(x.it)}</div>` : ''}${rcPick === i ? `<div style="grid-column:1/-1">${pickerHtml()}</div>` : ''}</div>`).join('')}
+   ${r.rows.map((x, i) => `<div class="rc"><button class="pickb" data-rpk="${i}">${x.c ? `${esc(icon(x.c))} <span>${esc(subN(x.c) || topN(x.c))}</span>` : '<span class="ph">Категорія</span>'}</button><input data-ra="${i}" inputmode="decimal" value="${esc(fmtA(x.a))}" aria-label="Сума"><button class="ib" data-rx="${i}" aria-label="Прибрати">×</button>${x.it ? `<div class="it">${esc(x.it)}</div>` : ''}${rcPick === i ? `<div style="grid-column:1/-1">${pickerHtml()}</div>` : ''}</div>`).join('')}
    <p><button class="btn g s" id="rAdd">+ Рядок</button></p>
    <p><b id="rSum">Разом: ${num(s, 1)} ${esc(r.cur || 'PLN')}</b>${r.total && Math.abs(r.total - s) > 0.05 ? ` <span class="exp">на чеку ${esc(r.total)}</span>` : ''}</p>
    <div class="f"><label for="rW">Чия</label><select id="rW">${whoIds().map(i => `<option value="${esc(i)}"${i === r.who ? ' selected' : ''}>${esc(whoName(i))}</option>`).join('')}</select></div>
@@ -774,7 +775,7 @@ document.addEventListener('input', ev => {
   }
   if (t.dataset && t.dataset.ra !== undefined && rc) { readRc(); $('rSum').textContent = 'Разом: ' + num(rc.rows.reduce((z, x) => z + (pf(x.a) || 0), 0), 1) + ' ' + (rc.cur || 'PLN'); }
 });
-document.addEventListener('focusout', ev => { if (ev.target.id === 'eN') setTimeout(() => { const s = $('sugA'); if (s && !s.contains(document.activeElement)) s.innerHTML = ''; }, 250); });
+document.addEventListener('focusout', ev => { if (ev.target.id === 'eA' || ev.target.dataset?.ra !== undefined) ev.target.value = fmtA(ev.target.value); if (ev.target.id === 'eN') setTimeout(() => { const s = $('sugA'); if (s && !s.contains(document.activeElement)) s.innerHTML = ''; }, 250); });
 $('qf').addEventListener('submit', ev => { ev.preventDefault(); const t = $('qt').value.trim(); $('qt').value = ''; $('qt').blur(); if (!t) { openEdit(null); return; } quickAdd(t); });
 $('rcpt').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (f) onReceipt(f); });
 $('phIn').addEventListener('change', async ev => {

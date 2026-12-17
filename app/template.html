@@ -328,7 +328,7 @@ const I = {
 };
 
 /* ---------- state ---------- */
-const S = { tab: 'rec', sub: 'day', month: curM(), per: 'm', who: 'all', st: 'e', drill: '', drillSub: '', day: '', q: '', searching: false, limOpen: false, acc: '', whoOpen: false };
+const S = { tab: 'rec', sub: 'day', month: curM(), per: 'm', who: 'all', st: 'e', drill: '', drillSub: '', day: '', q: '', searching: false, limOpen: false, acc: '', whoOpen: false, accPer: 'a' };
 const NAV = [];
 const NAVK = ['tab', 'sub', 'month', 'per', 'st', 'drill', 'drillSub', 'acc', 'day', 'searching'];
 const snap = () => Object.fromEntries(NAVK.map(k => [k, S[k]]));
@@ -387,13 +387,14 @@ function limits(l, k) {
 }
 
 /* ---------- header ---------- */
-const yearMode = () => S.tab === 'st' && S.per === 'y';
-const allMode = () => S.tab === 'st' && S.per === 'a';
+const pmode = () => S.tab === 'st' ? S.per : S.tab === 'acc' && !S.acc ? S.accPer : 'm';
+const yearMode = () => pmode() === 'y';
+const allMode = () => pmode() === 'a';
 const TITLES = { acc: 'Рахунки', more: 'Налаштування' };
 const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching);
 function rHeader() {
   { const AL = aliases(); if (AL[S.who]) S.who = AL[S.who]; }
-  const per = ['rec', 'st', 'bud'].includes(S.tab);
+  const per = ['rec', 'st', 'bud'].includes(S.tab) || (S.tab === 'acc' && !S.acc);
   $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
   $('todayL').textContent = today().slice(8) + '.' + today().slice(5, 7);
   $('back').hidden = !canBack();
@@ -406,7 +407,7 @@ function rHeader() {
   if (S.whoOpen) $('whoM').innerHTML = opts.map(([i, n]) => `<button role="menuitemradio" data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `<i class="dot" style="background:${esc(whoCol(i))}"></i>` : '<i class="dot" style="background:conic-gradient(var(--acc) 0 50%,#4c8dff 0)"></i>'}${esc(n)}</button>`).join('');
   const l = inPer(mine(), S.month, allMode() ? 'a' : yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(inPer(mine(), S.month, 'm'), S.month), bad = L.filter(x => x.st !== 'ok').length;
-  $('sum').hidden = !per;
+  $('sum').hidden = !per || S.tab === 'acc';
   $('sum').innerHTML = `<span><span>Дохід</span><b>${num(inc)}</b></span><span><span>Витрати</span><b>${num(ex)}</b></span><span><span>Разом</span><b>${num(inc - ex)}</b></span><i class="${bad && !S.limOpen ? 'w' : ''}">${S.limOpen ? '▴' : bad ? `⚠ ${bad} ▾` : '▾'}</i>`;
   $('sum').setAttribute('aria-expanded', S.limOpen);
   $('sum').setAttribute('aria-label', `Дохід ${num(inc)}, витрати ${num(ex)}. ${S.limOpen ? 'Сховати ліміти' : 'Показати ліміти' + (bad ? `, під загрозою: ${bad}` : '')}`);
@@ -561,10 +562,11 @@ function rAcc() {
   }
   const bs = ACCS.map(a => ({ ...a, b: balance(a.id) })), cap = bs.filter(a => a.b > 0).reduce((s, a) => s + a.b, 0), debt = bs.filter(a => a.b < 0).reduce((s, a) => s + a.b, 0);
   const groups = {}; bs.forEach(a => (groups[a.g || 'Інше'] = groups[a.g || 'Інше'] || []).push(a));
-  const L = mine(), inc = tot(L, 'i'), exp = tot(L, 'e'), st = ACCS.reduce((s, a) => s + (+a.st || 0), 0);
+  $('subt').innerHTML = subTabs([['m', 'Місяць'], ['y', 'Рік'], ['a', 'Весь час']], S.accPer);
+  const L = inPer(mine(), S.month, S.accPer), inc = tot(L, 'i'), exp = tot(L, 'e'), st = S.accPer === 'a' ? ACCS.reduce((s, a) => s + (+a.st || 0), 0) : 0;
   let h = `<div class="kp"><div><span>Доходи</span><b class="inc">${num(inc, 1)}</b></div><div><span>Витрати</span><b class="exp">${num(exp, 1)}</b></div><div><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b></div></div>`;
   h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span><span>${zl(as.reduce((s, a) => s + a.b, 0), 1)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
-  h += `<p class="muted" style="margin-top:14px">Доходи й витрати тут за весь час (для вибраної людини або разом). Баланс рахунку = початкова сума + доходи − витрати ± перекази. Початкову суму можна вказати в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
+  h += `<p class="muted" style="margin-top:14px">Доходи й витрати вгорі — за вибраний період (місяць, рік або весь час), для вибраної людини або разом. Баланси рахунків — завжди за весь час. Баланс рахунку = початкова сума + доходи − витрати ± перекази. Початкову суму можна вказати в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
   setView(h);
 }
 function acctBox() {
@@ -852,7 +854,7 @@ document.addEventListener('click', async ev => {
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
     if (b.id === 'sum') { S.limOpen = !S.limOpen; rHeader(); return; }
     if (D.go) { NAV.length = 0; S.drill = ''; S.drillSub = ''; S.acc = ''; S.tab = D.go; S.limOpen = false; render(true); return; }
-    if (D.sub) { NAV.length = 0; if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else { S.sub = D.sub; S.searching = false; } render(true); return; }
+    if (D.sub) { NAV.length = 0; if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else if (S.tab === 'acc') { S.accPer = D.sub; rememberPref('accPer', D.sub); } else { S.sub = D.sub; S.searching = false; } render(true); return; }
     if (b.id === 'srch') { if (!S.searching) push(); S.searching = !S.searching; S.q = ''; S.focusQ = S.searching; render(true); return; }
     if (D.day) { S.day = S.day === D.day ? '' : D.day; render(true); return; }
     if (b.id === 'ysel' || D.yt) { S.yOpen = !S.yOpen; render(true); return; }
@@ -992,6 +994,12 @@ sheet.addEventListener('close', () => {
 /* ---------- last chosen person: per phone (localStorage), else per account (people/{me}.lastWho) ---------- */
 function lsGet(k) { try { return localStorage.getItem('budget.' + k) || ''; } catch (e) { return ''; } }
 function lsSet(k, v) { try { localStorage.setItem('budget.' + k, v); } catch (e) {} }
+function rememberPref(k, v) {
+  lsSet(k, v);
+  if (!db || !me) return;
+  prefs = { ...(prefs || {}), [k]: v };
+  db.doc('data/users/' + me + '/prefs').set(prefs).catch(() => {});
+}
 function rememberWho() {
   whoTouched = true; lsSet('who', S.who);
   if (!db || !me) return;
@@ -1001,6 +1009,7 @@ function rememberWho() {
 }
 /* once the account's saved choice has loaded: last choice on this phone > this account's last choice > the person this account is */
 function applyAcctWho() {
+  if (!lsGet('accPer') && prefs && ['m', 'y', 'a'].includes(prefs.accPer) && S.accPer !== prefs.accPer) { S.accPer = prefs.accPer; render(true); }
   if (whoTouched || lsGet('who') || !me) return;
   let w = (prefs && prefs.who) || (people[me] && people[me].lastWho) || me;
   const AL = aliases(); if (AL[w]) w = AL[w];
@@ -1010,7 +1019,7 @@ const defWho = () => S.who && S.who !== 'all' ? S.who : (me || 'owner');
 /* ---------- boot ---------- */
 async function boot(saved) {
   if (saved && saved.tab) { const { who, ...rest } = saved; Object.assign(S, rest); }
-  { const lw = lsGet('who'); if (lw) S.who = lw; }
+  { const lw = lsGet('who'); if (lw) S.who = lw; const ap = lsGet('accPer'); if (['m', 'y', 'a'].includes(ap)) S.accPer = ap; }
   render(true);
   const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   const lt = setTimeout(() => { if (!loaded) $('view').innerHTML = '<div class="empty"><b>Дані поки не завантажились</b>Перевірте інтернет, сторінка спробує ще раз сама.</div>'; }, 10000);

@@ -119,7 +119,7 @@ button.dh:hover{background:var(--card)}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
 .kp small{font-size:13px;color:var(--mut)}
-.ym{background:var(--card);border-radius:16px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--inc,#1f8a5b)}.ym .be{background:var(--exp)}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
+.ym{background:var(--card);border-radius:16px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--inc,#1f8a5b)}.ym .be{background:var(--exp)}.ym button.yr{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
 .acct{padding:12px 14px}.acct .ar{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.acct .ar:last-of-type{border:0}.acct .ar small{color:var(--mut);font-size:13px}.acct .chips{margin-top:6px}.acct p{margin:0}
 .kp.yt{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ysel{display:inline-flex;align-items:center;gap:4px;font:600 15px Outfit,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin-top:12px;cursor:pointer}
@@ -331,7 +331,7 @@ const I = {
 /* ---------- state ---------- */
 const S = { tab: 'rec', sub: 'day', month: curM(), per: 'm', who: 'all', st: 'e', drill: '', drillSub: '', day: '', q: '', searching: false, limOpen: false, acc: '', whoOpen: false, accPer: 'a' };
 const NAV = [];
-const NAVK = ['tab', 'sub', 'month', 'per', 'st', 'drill', 'drillSub', 'acc', 'day', 'searching'];
+const NAVK = ['tab', 'sub', 'month', 'per', 'st', 'drill', 'drillSub', 'acc', 'day', 'searching', 'who', 'accPer'];
 const snap = () => Object.fromEntries(NAVK.map(k => [k, S[k]]));
 function push() { const v = snap(), t = NAV[NAV.length - 1]; if (!t || JSON.stringify(t) !== JSON.stringify(v)) NAV.push(v); if (NAV.length > 40) NAV.shift(); }
 function goBack() { S.limOpen = false; S.whoOpen = false; if (NAV.length) Object.assign(S, NAV.pop()); else if (S.searching) S.searching = false; else if (S.drillSub) S.drillSub = ''; else if (S.drill) S.drill = ''; else if (S.acc) S.acc = ''; $('main').scrollTop = 0; render(true); }
@@ -532,7 +532,7 @@ function rBud() {
   h += L.length ? `<div class="box">${L.map(x => `<button class="lr" data-drill="${esc(topOf(x.c))}"><div class="h"><span>${esc(icon(x.c))} ${esc(catName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">За цим темпом буде ${zl(x.proj)}</span>` : `Лишилось ${zl(x.l - x.s)}`}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
   const ex = tot(l, 'e');
   const pw = {}; l.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
-  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><div class="box">${Object.entries(pw).map(([w, v]) => `<div class="lr"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / ex * 100)}%</b></div><div class="bar"><i style="width:${v / ex * 100}%;background:${esc(whoCol(w))}"></i></div></div>`).join('')}</div>`;
+  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><p class="muted" style="margin:-6px 0 8px">Витрати кожного за ${MON[+k.slice(5) - 1].toLowerCase()}. Натисніть, щоб побачити, з чого складається сума.</p><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / ex * 100)}%</b></div><div class="bar"><i style="width:${v / ex * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
   const rk = (S.who === 'all' ? 'all' : S.who) + '_' + k, rep = reports[rk];
   h += `<h3>Висновок і поради від Claude</h3>`;
   h += rep ? `<div class="ai" id="aiT"></div><p class="muted">Від ${esc(new Date(rep.ts).toLocaleDateString('uk-UA'))} · <button class="lnk" id="aiGo">оновити</button></p>` : sample ? `<div class="ai">${aiBusy ? 'Claude аналізує місяць…' : isCur ? 'Місяць ще триває, можна отримати проміжний аналіз.' : 'Готую аналіз…'}</div>${aiBusy ? '' : '<p><button class="btn a" id="aiGo">Отримати аналіз</button></p>'}` : '<p class="muted">Текстовий аналіз недоступний у цьому перегляді.</p>';
@@ -570,8 +570,8 @@ function rAcc() {
     const y = S.month.slice(0, 4), yl = inPer(mine(), S.month, 'y'), rows = [];
     for (let i = 1; i <= 12; i++) { const k = y + '-' + pad(i); if (k > curM()) break; const ml = yl.filter(x => x.d.startsWith(k)); rows.push([k, i, tot(ml, 'i'), tot(ml, 'e')]); }
     const mx = Math.max(1, ...rows.map(r => Math.max(r[2], r[3]))), ti = rows.reduce((s, r) => s + r[2], 0), te = rows.reduce((s, r) => s + r[3], 0);
-    let h = `<div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
-    h += rows.slice().reverse().map(([k, i, inc, e]) => `<div class="yr"><b>${MON[i - 1].slice(0, 3)}</b><span class="inc">${num(inc, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(e, 1).replace(/ /g, '\u2009')}</span><span class="${inc - e < 0 ? 'neg' : 'pos'}">${num(inc - e, 1).replace(/ /g, '\u2009')}</span><div class="yb"><i class="bi" style="width:${inc / mx * 100}%"></i><i class="be" style="width:${e / mx * 100}%"></i></div></div>`).join('');
+    let h = `<p class="muted" style="margin:10px 0 0">Доходи й витрати за кожен місяць ${y} року. Натисніть на місяць, щоб відкрити його записи.</p><div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
+    h += rows.slice().reverse().map(([k, i, inc, e]) => `<button class="yr" data-month="${k}"><b>${MON[i - 1].slice(0, 3)}</b><span class="inc">${num(inc, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(e, 1).replace(/ /g, '\u2009')}</span><span class="${inc - e < 0 ? 'neg' : 'pos'}">${num(inc - e, 1).replace(/ /g, '\u2009')}</span><div class="yb"><i class="bi" style="width:${inc / mx * 100}%"></i><i class="be" style="width:${e / mx * 100}%"></i></div></button>`).join('');
     h += `<div class="yr yt"><b>${y}</b><span class="inc">${num(ti, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(te, 1).replace(/ /g, '\u2009')}</span><span class="${ti - te < 0 ? 'neg' : 'pos'}">${num(ti - te, 1).replace(/ /g, '\u2009')}</span></div></div>`;
     if (!rows.length) h = '<div class="empty"><b>За цей рік записів немає</b></div>';
     setView(h); return;
@@ -874,7 +874,8 @@ document.addEventListener('click', async ev => {
     if (D.day) { S.day = S.day === D.day ? '' : D.day; render(true); return; }
     if (b.id === 'ysel' || D.yt) { S.yOpen = !S.yOpen; render(true); return; }
     if (D.year) { S.yOpen = false; const m = D.year === curM().slice(0, 4) ? curM() : D.year + '-12'; S.month = m; S.day = ''; render(true); return; }
-    if (D.month) { push(); S.month = D.month; if (S.tab === 'rec') S.sub = 'day'; else S.per = 'm'; $('main').scrollTop = 0; render(true); return; }
+    if (D.pw) { push(); S.who = D.pw; S.tab = 'st'; S.per = 'm'; S.st = 'e'; S.drill = ''; S.drillSub = ''; $('main').scrollTop = 0; render(true); return; }
+    if (D.month) { push(); S.month = D.month; if (S.tab === 'acc') { S.tab = 'rec'; S.sub = 'day'; } else if (S.tab === 'rec') S.sub = 'day'; else S.per = 'm'; $('main').scrollTop = 0; render(true); return; }
     if (D.drill !== undefined) { push(); S.drill = D.drill; S.drillSub = ''; if (S.tab !== 'st') { S.tab = 'st'; S.per = 'm'; S.st = 'e'; } $('main').scrollTop = 0; render(true); return; }
     if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }
     if (D.stt) { S.st = D.stt; S.drill = ''; render(true); return; }

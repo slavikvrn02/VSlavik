@@ -146,6 +146,7 @@ button.cr:hover{background:var(--soft)}
 .bar i.o{background:var(--acc)}.bar i.w{background:var(--warn)}
 .lr{padding:11px 0;border:0;border-bottom:1px solid var(--line);display:grid;gap:5px;width:100%;background:none;text-align:left}
 .lr:last-child{border-bottom:0}
+.lr.tl{border-bottom:2px solid var(--line);padding-bottom:13px}.lr.tl .h{font-weight:700;font-size:16px}
 .lr .h{display:flex;justify-content:space-between;gap:10px}
 .lr .h b{font-weight:600;white-space:nowrap}
 .lr small{font-size:13px;color:var(--mut)}
@@ -385,9 +386,17 @@ function merchants() {
 }
 function balance(accId) { const a = ACCS.find(z => z.id === accId) || { st: 0 }; return mine().reduce((s, x) => x.t === 'i' && x.acc === accId ? s + x.a : x.t === 'e' && x.acc === accId ? s - x.a : x.t === 'tr' ? s + (x.to === accId ? x.a : 0) - (x.acc === accId ? x.a : 0) : s, +a.st || 0); }
 const limitsFor = k => bMonths[k] || budgets;
-function limits(l, k) {
-  const isCur = k === curM(), day = isCur ? +today().slice(8) : daysIn(k);
-  return Object.entries(limitsFor(k)).filter(([c, v]) => v > 0 && (TOP[c] || SUB[c])).map(([c, lim]) => { const s = spent(c, l), proj = isCur ? s / day * daysIn(k) : s; return { c, l: lim, s, proj, st: s > lim ? 'over' : proj > lim ? 'warn' : 'ok' }; });
+/* limits are shared: spending is always counted for both people together; '_total' is the whole month */
+const limName = c => c === '_total' ? 'Усі витрати за місяць' : catName(c), limIcon = c => c === '_total' ? '💰' : icon(c);
+function limits(k) {
+  const isCur = k === curM(), day = isCur ? +today().slice(8) : daysIn(k), lim = limitsFor(k);
+  const l = inPer(all(), k, 'm'), ml = S.who === 'all' ? null : inPer(mine(), k, 'm');
+  const one = (c, lv, sp, sm) => { const proj = isCur ? sp / day * daysIn(k) : sp; return { c, l: lv, s: sp, sm, proj, st: sp > lv ? 'over' : proj > lv ? 'warn' : 'ok' }; };
+  const out = [];
+  if (lim._total > 0) out.push(one('_total', lim._total, tot(l, 'e'), ml ? tot(ml, 'e') : null));
+  const ord = c => { const t = topOf(c), i = CATS.findIndex(z => z.id === t), sub = TOP[t] ? TOP[t].s.findIndex(z => z.id === c) : -1; return i * 100 + sub + 1; };
+  Object.entries(lim).filter(([c, v]) => c !== '_total' && v > 0 && (TOP[c] || SUB[c])).sort((a, b) => ord(a[0]) - ord(b[0])).forEach(([c, lv]) => out.push(one(c, lv, spent(c, l), ml ? spent(c, ml) : null)));
+  return out;
 }
 
 /* ---------- header ---------- */
@@ -410,11 +419,11 @@ function rHeader() {
   $('whoM').hidden = !S.whoOpen;
   if (S.whoOpen) $('whoM').innerHTML = opts.map(([i, n]) => `<button role="menuitemradio" data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `<i class="dot" style="background:${esc(whoCol(i))}"></i>` : '<i class="dot" style="background:conic-gradient(var(--acc) 0 50%,#4c8dff 0)"></i>'}${esc(n)}</button>`).join('');
   const l = inPer(mine(), S.month, allMode() ? 'a' : yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
-  const L = limits(inPer(mine(), S.month, 'm'), S.month), bad = L.filter(x => x.st !== 'ok').length;
+  const L = limits(S.month), bad = L.filter(x => x.st !== 'ok').length;
   $('sum').hidden = !per || S.tab === 'acc';
   $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b>${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b>${num(ex)}</b></button><button data-go="net" aria-label="Разом ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Разом</span><b>${num(inc - ex)}</b></button><button id="limT" class="${bad && !S.limOpen ? 'w' : ''}" aria-expanded="${S.limOpen}" aria-controls="lim" aria-label="${S.limOpen ? 'Сховати ліміти' : 'Показати ліміти' + (bad ? `, під загрозою: ${bad}` : '')}">${S.limOpen ? '▴' : bad ? `⚠ ${bad} ▾` : '▾'}</button>`;
   $('lim').hidden = !S.limOpen || !per;
-  if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<div class="l"><span>${esc(icon(x.c))} ${esc(subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)}</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></div>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
+  if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<div class="l"><span>${esc(limIcon(x.c))} ${esc(x.c === '_total' ? 'Усього' : subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)}</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></div>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
 }
 
 /* ---------- render ---------- */
@@ -526,14 +535,14 @@ function rSt() {
 }
 function rBud() {
   $('subt').innerHTML = '';
-  const k = S.month, l = inPer(mine(), k, 'm'), L = limits(l, k), isCur = k === curM();
+  const k = S.month, l = inPer(mine(), k, 'm'), L = limits(k), isCur = k === curM();
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Ліміти: ${MON[+k.slice(5) - 1].toLowerCase()}</h2><button class="btn g s" id="editLim">Змінити</button></div>`;
-  h += `<p class="muted" style="margin:-4px 0 8px">${bMonths[k] ? 'Свої ліміти на цей місяць' : 'Загальні ліміти (для всіх місяців)'}</p>`;
-  h += L.length ? `<div class="box">${L.map(x => `<button class="lr" data-drill="${esc(topOf(x.c))}"><div class="h"><span>${esc(icon(x.c))} ${esc(catName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">За цим темпом буде ${zl(x.proj)}</span>` : `Лишилось ${zl(x.l - x.s)}`}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
+  h += `<p class="muted" style="margin:-4px 0 8px">${bMonths[k] ? 'Свої ліміти на цей місяць' : 'Загальні ліміти (для всіх місяців)'}. Ліміти спільні: витрачене рахується по вас обох разом${S.who !== 'all' ? `, а «з них ${esc(whoName(S.who))}» показує частку вибраної людини` : ''}. Натисніть на рядок, щоб побачити, з чого складається сума.</p>`;
+  h += L.length ? `<div class="box">${L.map(x => `<button class="lr${x.c === '_total' ? ' tl' : ''}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"`}><div class="h"><span>${esc(limIcon(x.c))} ${esc(limName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">За цим темпом буде ${zl(x.proj)}</span>` : `Лишилось ${zl(x.l - x.s)}`}${x.sm ? ` · з них ${esc(whoName(S.who))}: ${zl(x.sm)}` : ''}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
   const ex = tot(l, 'e');
-  const pw = {}; l.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
-  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><p class="muted" style="margin:-6px 0 8px">Витрати кожного за ${MON[+k.slice(5) - 1].toLowerCase()}. Натисніть, щоб побачити, з чого складається сума.</p><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / ex * 100)}%</b></div><div class="bar"><i style="width:${v / ex * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
-  const rk = (S.who === 'all' ? 'all' : S.who) + '_' + k, rep = reports[rk];
+  const pw = {}, lb = inPer(all(), k, 'm'), exb = tot(lb, 'e'); lb.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
+  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><p class="muted" style="margin:-6px 0 8px">Витрати кожного за ${MON[+k.slice(5) - 1].toLowerCase()}. Натисніть, щоб побачити, з чого складається сума.</p><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / exb * 100)}%</b></div><div class="bar"><i style="width:${v / exb * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
+  const rk = 'v2_' + k, rep = reports[rk];
   h += `<h3>Висновок і поради від Claude</h3>`;
   h += rep ? `<div class="ai" id="aiT"></div><p class="muted">Від ${esc(new Date(rep.ts).toLocaleDateString('uk-UA'))} · <button class="lnk" id="aiGo">оновити</button></p>` : sample ? `<div class="ai">${aiBusy ? 'Claude аналізує місяць…' : isCur ? 'Місяць ще триває, можна отримати проміжний аналіз.' : 'Готую аналіз…'}</div>${aiBusy ? '' : '<p><button class="btn a" id="aiGo">Отримати аналіз</button></p>'}` : '<p class="muted">Текстовий аналіз недоступний у цьому перегляді.</p>';
   setView(h);
@@ -541,19 +550,51 @@ function rBud() {
   if (!rep && sample && !isCur && !aiBusy && l.length && !autoTried.has(rk)) { autoTried.add(rk); runAi(k); }
 }
 const autoTried = new Set();
+/* Monthly analysis by Claude: always for both people together, with the facts it needs to explain *why* */
+function aiFacts(k) {
+  const L = x => inPer(all(), x, 'm'), l = L(k), E = l.filter(x => x.t === 'e'), ex = tot(l, 'e');
+  const prev = [1, 2, 3].map(i => L(addM(k, -i))).filter(z => z.length), yr = [];
+  for (let i = 1; i <= 12; i++) { const z = L(addM(k, -i)); if (z.length) yr.push(z); }
+  const avgBy = (arr, f) => { const o = {}; arr.forEach(z => { const b = f(z); for (const c in b) o[c] = (o[c] || 0) + b[c] / arr.length; }); return o; };
+  const cats = byCat(l, 'e', true), a3 = avgBy(prev, z => byCat(z, 'e', true)), a12 = avgBy(yr, z => byCat(z, 'e', true));
+  const cnt = (arr, c) => arr.filter(x => x.t === 'e' && topOf(x.c) === c).length;
+  const n12 = {}; Object.keys(cats).forEach(c => n12[c] = yr.length ? yr.reduce((s, z) => s + cnt(z, c), 0) / yr.length : 0);
+  const lim = limits(k), limOf = {}; lim.forEach(x => limOf[x.c] = x);
+  const f = n => Math.round(n), lines = [];
+  lines.push(`Місяць: ${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}${k === curM() ? ` (ще йде, минуло ${+today().slice(8)} з ${daysIn(k)} днів)` : ''}. Валюта zł. Дані по парі разом (Славік записує більшість спільних витрат, Ліля переважно свої).`);
+  lines.push(`Усього витрат ${f(ex)}${limOf._total ? `, загальний ліміт ${f(limOf._total.l)}` : ''}; минулий місяць ${f(prev[0] ? tot(prev[0], 'e') : 0)}; середнє за 3 міс. ${f(prev.reduce((s, z) => s + tot(z, 'e'), 0) / (prev.length || 1))}; середнє за 12 міс. ${f(yr.reduce((s, z) => s + tot(z, 'e'), 0) / (yr.length || 1))}. Доходи ${f(tot(l, 'i'))}.`);
+  const pw = {}; E.forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
+  lines.push('Хто скільки: ' + Object.entries(pw).map(([w, v]) => whoName(w) + ' ' + f(v)).join(', '));
+  lines.push('\nКатегорії: витрачено / ліміт / середнє 3 міс. / середнє 12 міс. / покупок зараз / покупок у середньому / середній чек зараз / середній чек за рік:');
+  Object.entries(cats).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => { const n = cnt(l, c), lm = limOf[c] || Object.values(limOf).find(z => z.c !== '_total' && topOf(z.c) === c);
+    const yAvgCheck = n12[c] ? (a12[c] || 0) / n12[c] : 0;
+    lines.push(`- ${topN(c)}: ${f(v)} / ${lm ? f(lm.l) + (lm.c !== c ? ' (на ' + catName(lm.c) + ')' : '') : 'без ліміту'} / ${f(a3[c] || 0)} / ${f(a12[c] || 0)} / ${n} / ${n12[c].toFixed(1)} / ${f(n ? v / n : 0)} / ${f(yAvgCheck)}`); });
+  const hot = lim.filter(x => x.c !== '_total' && x.st !== 'ok').map(x => x.c).concat(Object.keys(cats).filter(c => a12[c] && cats[c] > a12[c] * 1.25 && cats[c] - a12[c] > 80));
+  [...new Set(hot.map(c => TOP[c] ? c : topOf(c)))].slice(0, 6).forEach(c => {
+    const xs = E.filter(x => topOf(x.c) === c).sort((a, b) => b.a - a.a), mer = {};
+    xs.forEach(x => { const n = x.n || catName(x.c); mer[n] = (mer[n] || 0) + x.a; });
+    lines.push(`\nДеталі «${topN(c)}»: підкатегорії ${Object.entries(byCat(xs, 'e', false)).sort((a, b) => b[1] - a[1]).map(([s, v]) => catName(s) + ' ' + f(v)).join(', ')}; місця ${Object.entries(mer).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, v]) => n + ' ' + f(v)).join(', ')}; найбільші покупки: ${xs.slice(0, 5).map(x => `${x.d.slice(8)}.${x.d.slice(5, 7)} ${x.n || catName(x.c)}${x.m ? ' (' + x.m.slice(0, 40) + ')' : ''} ${f(x.a)} — ${whoName(x.who)}`).join('; ')}`);
+  });
+  const big = E.slice().sort((a, b) => b.a - a.a).slice(0, 6);
+  lines.push(`\nНайбільші покупки місяця: ${big.map(x => `${x.d.slice(8)}.${x.d.slice(5, 7)} ${x.n || catName(x.c)} ${f(x.a)} (${catName(x.c)})`).join('; ')}`);
+  const wk = [0, 0, 0, 0, 0]; E.forEach(x => wk[Math.min(4, Math.floor((+x.d.slice(8) - 1) / 7))] += x.a);
+  lines.push(`По тижнях: ${wk.map((v, i) => `${i * 7 + 1}–${Math.min(i * 7 + 7, daysIn(k))}: ${f(v)}`).join(', ')}`);
+  return lines.join('\n');
+}
 async function runAi(k) {
   if (!sample || aiBusy) return; aiBusy = true; render(true);
-  const l = inPer(mine(), k, 'm'), cats = byCat(l, 'e', true), pm = [1, 2, 3].map(i => inPer(mine(), addM(k, -i), 'm')).filter(z => z.length), avgC = {};
-  pm.forEach(z => { const b = byCat(z, 'e', true); for (const c in b) avgC[c] = (avgC[c] || 0) + b[c] / pm.length; });
-  const mer = {}; l.filter(x => x.t === 'e' && x.n).forEach(x => mer[x.n] = (mer[x.n] || 0) + x.a);
-  const prompt = `Ти фінансовий помічник пари, що живе в Польщі. Проаналізуй витрати за ${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}${S.who === 'all' ? ' (обидва партнери разом)' : ''}. Валюта zł.
-Витрати ${tot(l, 'e').toFixed(0)}, доходи ${tot(l, 'i').toFixed(0)}, минулий місяць ${tot(inPer(mine(), addM(k, -1), 'm'), 'e').toFixed(0)}.
-Категорії (місяць / середнє за ${pm.length} міс.):\n${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => topN(c) + ': ' + v.toFixed(0) + ' / ' + (avgC[c] || 0).toFixed(0)).join('\n')}
-Підкатегорії: ${Object.entries(byCat(l, 'e', false)).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([c, v]) => catName(c) + ' ' + v.toFixed(0)).join('; ')}
-Ліміти: ${limits(l, k).map(x => catName(x.c) + ' ' + x.l + ' (витрачено ' + x.s.toFixed(0) + ')').join('; ') || 'немає'}
-Топ місць: ${Object.entries(mer).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, v]) => n + ' ' + v.toFixed(0)).join(', ')}
-Напиши українською, коротко, по-людськи, без markdown і зірочок: головний висновок одним реченням; де перевищено ліміти або більше звичного, з цифрами; три конкретні поради, скільки й на чому можна зекономити наступного місяця. До 1100 символів.`;
-  try { const r = await sample(prompt, { modelTier: 'default' }); const key = (S.who === 'all' ? 'all' : S.who) + '_' + k, d = { text: (r.text || '').trim(), ts: Date.now(), month: k }; reports[key] = d; if (db && canWrite) await db.doc('reports/' + key).set(d).catch(() => {}); }
+  const prompt = `Ти досвідчений фінансовий консультант пари, що живе в Польщі. Нижче факти про їхні спільні витрати. Зроби глибокий, конкретний аналіз саме з цих цифр, без загальних фраз на кшталт «плануйте бюджет».
+
+${aiFacts(k)}
+
+Напиши українською, звичайним текстом без markdown, зірочок і решіток. Структура, кожен розділ з нового рядка з назвою і двокрапкою:
+Підсумок: 2–3 речення — скільки витрачено проти ліміту й проти звичайного місяця, і головна причина різниці.
+Де перевищено і чому: для кожної категорії понад ліміт або помітно понад середнє — на скільки, що саме дало різницю (конкретні покупки, місця, дати), і чи це більше покупок, чи дорожчий середній чек, чи разова велика покупка. Окремо познач разові витрати, які не повторюватимуться.
+Що добре: де вклались у ліміт або витратили менше звичайного.
+Як зменшити: 3–4 конкретні кроки з сумами економії на місяць, прив'язані до цих даних (наприклад, менше замовлень у конкретному місці, замінити X на Y, поставити собі ліміт на кількість походів).
+Ціль на наступний місяць: одна реалістична загальна сума і 2–3 категорії з цифрами.
+До 2200 символів. Не вигадуй даних, яких немає.`;
+  try { const r = await sample(prompt, { modelTier: 'default' }); const key = 'v2_' + k, d = { text: (r.text || '').replace(/[*#]+/g, '').trim(), ts: Date.now(), month: k }; reports[key] = d; if (db && canWrite) await db.doc('reports/' + key).set(d).catch(() => {}); }
   catch (e) { toast(e && e.code === 'rate_limited' ? 'Забагато запитів, спробуйте пізніше' : 'Не вдалося отримати аналіз'); }
   aiBusy = false; render(true);
 }
@@ -716,7 +757,7 @@ function drawForm() {
   if (k === 'prof') h = head("Моє ім'я") + `<div class="f"><label for="nick">Як вас підписувати</label><input id="nick" value="${esc(people[me] && people[me].nick || '')}" placeholder="Наприклад, Славік"></div><div class="f"><span class="l">Ваш колір (ним позначаються ваші записи в «Разом»)</span><div class="cols">${PCOL.map(c => { const by = whoIds().find(i => i !== me && whoCol(i) === c); return `<button data-pcol="${c}" aria-pressed="${whoCol(me) === c}" aria-label="${by ? 'Колір зайнятий: ' + esc(whoName(by)) : 'Колір'}" ${by ? 'disabled title="Зайнятий: ' + esc(whoName(by)) + '"' : ''} style="background:${c}">${whoCol(me) === c ? '✓' : ''}</button>`; }).join('')}</div></div><div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
   if (k === 'rates') h = head('Курси до злотого') + ['UAH', 'USD', 'EUR'].map(c => `<div class="f"><label for="r_${c}">1 ${c} = … zł</label><input id="r_${c}" inputmode="decimal" value="${rates[c]}"></div>`).join('') + `<div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
   if (k === 'lims') { const m = limMonth(), base = (form.arg || '').replace('?', '') || S.month, src = m ? (bMonths[m] || budgets) : budgets;
-    h = head('Ліміти') + `<div class="seg"><button data-lm="" aria-pressed="${!m}">Усі місяці</button><button data-lm="${esc(base)}" aria-pressed="${!!m}">Тільки ${MON[+base.slice(5) - 1].toLowerCase()} ${base.slice(0, 4)}</button></div><p class="muted">${m ? (bMonths[m] ? 'Свої ліміти тільки на цей місяць. Інші місяці не змінюються.' : 'Зараз цей місяць бере загальні ліміти. Змініть суми й збережіть, і в нього будуть свої.') : 'Діють у кожному місяці, де не задано своїх.'} Сума в zł, порожньо означає без ліміту.</p>${m && bMonths[m] ? '<p><button class="btn g s" id="limReset">Повернути загальні для цього місяця</button></p>' : ''}` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" value="${src[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" value="${src[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`; }
+    h = head('Ліміти') + `<div class="seg"><button data-lm="" aria-pressed="${!m}">Усі місяці</button><button data-lm="${esc(base)}" aria-pressed="${!!m}">Тільки ${MON[+base.slice(5) - 1].toLowerCase()} ${base.slice(0, 4)}</button></div><p class="muted">${m ? (bMonths[m] ? 'Свої ліміти тільки на цей місяць. Інші місяці не змінюються.' : 'Зараз цей місяць бере загальні ліміти. Змініть суми й збережіть, і в нього будуть свої.') : 'Діють у кожному місяці, де не задано своїх.'} Сума в zł, порожньо означає без ліміту.</p>${m && bMonths[m] ? '<p><button class="btn g s" id="limReset">Повернути загальні для цього місяця</button></p>' : ''}<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l__total"><b>💰 Усі витрати за місяць</b><br><small class="muted">спільна сума на двох</small></label><input id="l__total" data-l="_total" inputmode="decimal" value="${src._total || ''}" style="text-align:right"></div>` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" value="${src[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" value="${src[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`; }
   if (k === 'cats') { const t = form.arg || 'e'; h = head('Категорії') + `<div class="seg"><button data-ct="e" aria-pressed="${t === 'e'}">Витрати</button><button data-ct="i" aria-pressed="${t === 'i'}">Доходи</button></div><p class="muted">Натисніть на категорію, щоб змінити назву, іконку, колір і підкатегорії. Стрілками міняйте порядок.</p>` +
     CATS.map((c, i) => [c, i]).filter(([c]) => c.t === t).map(([c, i]) => `<div class="cl" style="${c.hid ? 'opacity:.45' : ''}"><span class="e">${esc(c.ic || '•')}</span><button class="nm" data-cedit="${esc(c.id)}">${esc(c.n)}<br><small class="muted">${c.s.filter(s => !s.hid).length} підкатегорій${c.hid ? ' · прихована' : ''}</small></button><button data-cup="${i}" aria-label="Вище">↑</button><button data-cdn="${i}" aria-label="Нижче">↓</button></div>`).join('') + `<div class="acts"><button class="btn a" data-addcat="${t}">+ Нова категорія</button></div>`; }
   if (k === 'cat') { const c = TOP[form.arg]; h = `<div class="shh"><button class="ib" id="toCats" aria-label="Назад">${I.back}</button><h2>Категорія</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><div class="two" style="grid-template-columns:84px minmax(0,1fr)"><div class="f"><label for="cIc">Іконка</label><input id="cIc" value="${esc(c.ic || '')}" style="text-align:center;font-size:22px" maxlength="8"></div><div class="f"><label for="cN">Назва</label><input id="cN" value="${esc(c.n)}"></div></div>

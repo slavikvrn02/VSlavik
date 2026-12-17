@@ -42,9 +42,9 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
 .whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.sum{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;background:transparent;color:inherit;padding:2px 4px 9px;font-size:14px;flex-wrap:wrap;row-gap:2px}
-.sum span{opacity:.75;margin-right:4px}
-.sum b{font:600 15px Outfit,sans-serif;white-space:nowrap}
+.sum{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;background:transparent;color:inherit;padding:2px 4px 9px;font-size:14px;flex-wrap:wrap;row-gap:2px}
+.sum span{opacity:.75;margin-right:3px;font-size:13px}.sum>span{opacity:1;white-space:nowrap}
+.sum b{font:600 14.5px Outfit,sans-serif;white-space:nowrap}
 .sum i{font-style:normal;opacity:.8}
 .sum i.w{opacity:1;color:light-dark(#8a1f00,#ffb27a);font-weight:600}
 .lim{padding:0 4px 12px}
@@ -100,12 +100,12 @@ button.dh:hover{background:var(--card)}
 .tx .a small{display:block;font:400 12px Inter,sans-serif;color:var(--mut)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);margin-top:10px;background:var(--card)}
 .cal .h{font-size:12px;text-align:center;padding:6px 0;color:var(--mut);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cal button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;min-height:66px;padding:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left}
+.cal button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;min-height:66px;padding:4px 2px 4px 4px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left}
 .cal button.o{opacity:.35}
 .cal button.t{background:var(--soft)}
 .cal button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-2px}
 .cal .dn{font-size:13px;font-weight:600}
-.cal .v{font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;font-weight:600;display:block}
+.cal .v{font-size:clamp(9px,2.45vw,12px);letter-spacing:-.35px;text-align:right;white-space:nowrap;overflow:hidden;font-weight:600;display:block}
 .mo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;align-items:center}
 .mo b{font:600 16px Outfit,sans-serif}
 .mo span{font-size:13px;color:var(--mut)}
@@ -287,7 +287,7 @@ const today = () => ds(new Date());
 const curM = () => today().slice(0, 7);
 const addM = (k, n) => { let [y, m] = k.split('-').map(Number); m += n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + pad(m); };
 const daysIn = k => new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate();
-const num = (n, d) => (Math.round((n || 0) * 100) / 100).toLocaleString('uk-UA', { minimumFractionDigits: d ? 2 : 0, maximumFractionDigits: d ? 2 : 0 }).replace(/\u00a0/g, ' ');
+const num = (n, d) => (Math.round((n || 0) * 100) / 100).toLocaleString('uk-UA', { minimumFractionDigits: d === 0 ? 0 : 2, maximumFractionDigits: d === 0 ? 0 : 2 }).replace(/\u00a0/g, ' ');
 const zl = (n, d) => num(n, d) + ' zł';
 const pct = (a, b) => b ? Math.round((a / b - 1) * 100) : null;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -430,7 +430,7 @@ function rRec() {
     let cells = WD.map((w, i) => `<div class="h" style="${i === 5 ? 'color:#4c8dff' : i === 6 ? 'color:var(--exp)' : ''}">${w}</div>`).join('');
     const weeks = Math.ceil((off + daysIn(S.month)) / 7);
     for (let i = 0; i < weeks * 7; i++) { const d = new Date(y, m, 1 - off + i), k = ds(d), r = map[k];
-      cells += `<button data-day="${k}" class="${d.getMonth() !== m ? 'o' : ''} ${k === today() ? 't' : ''}" aria-pressed="${S.day === k}"><span class="dn">${d.getDate()}</span><span>${r && r.i ? `<span class="v inc">${num(r.i)}</span>` : ''}${r && r.e ? `<span class="v exp">${num(r.e)}</span>` : ''}</span></button>`; }
+      cells += `<button data-day="${k}" class="${d.getMonth() !== m ? 'o' : ''} ${k === today() ? 't' : ''}" aria-pressed="${S.day === k}"><span class="dn">${d.getDate()}</span><span>${r && r.i ? `<span class="v inc">${num(r.i, 1).replace(/ /g, "\u2009")}</span>` : ''}${r && r.e ? `<span class="v exp">${num(r.e, 1).replace(/ /g, "\u2009")}</span>` : ''}</span></button>`; }
     h += `<div class="cal">${cells}</div>`;
     h += S.day && S.day.startsWith(S.month) ? (dayBlocks(l.filter(x => x.d === S.day)) || '<p class="muted" style="margin-top:14px">Цього дня записів немає.</p>') : '<p class="muted">Натисніть на день, щоб побачити його записи.</p>';
   }

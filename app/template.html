@@ -799,12 +799,12 @@ document.addEventListener('click', async ev => {
   if (!inSheet) {
     if (b.id === 'back') { goBack(); return; }
     if (b.id === 'whoB') { S.whoOpen = !S.whoOpen; rHeader(); return; }
-    if (b.closest('#tabs')) { if (S.tab !== D.t || S.drill || S.acc) push(); S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
+    if (b.closest('#tabs')) { NAV.length = 0; S.searching = false; S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
     if (D.w) { S.who = D.w; S.whoOpen = false; render(true); return; }
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
     if (b.id === 'sum') { S.limOpen = !S.limOpen; rHeader(); return; }
-    if (D.go) { push(); S.tab = D.go; S.limOpen = false; render(true); return; }
-    if (D.sub) { push(); if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else { S.sub = D.sub; S.searching = false; } render(true); return; }
+    if (D.go) { NAV.length = 0; S.drill = ''; S.drillSub = ''; S.acc = ''; S.tab = D.go; S.limOpen = false; render(true); return; }
+    if (D.sub) { NAV.length = 0; if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else { S.sub = D.sub; S.searching = false; } render(true); return; }
     if (b.id === 'srch') { if (!S.searching) push(); S.searching = !S.searching; S.q = ''; S.focusQ = S.searching; render(true); return; }
     if (D.day) { S.day = S.day === D.day ? '' : D.day; render(true); return; }
     if (D.month) { push(); S.month = D.month; if (S.tab === 'rec') S.sub = 'day'; else S.per = 'm'; $('main').scrollTop = 0; render(true); return; }

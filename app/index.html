@@ -337,7 +337,7 @@ function push() { const v = snap(), t = NAV[NAV.length - 1]; if (!t || JSON.stri
 function goBack() { S.limOpen = false; S.whoOpen = false; if (NAV.length) Object.assign(S, NAV.pop()); else if (S.searching) S.searching = false; else if (S.drillSub) S.drillSub = ''; else if (S.drill) S.drill = ''; else if (S.acc) S.acc = ''; $('main').scrollTop = 0; render(true); }
 let db = null, user = null, sample = null, assets = null, me = null, canWrite = true, meInfo = null, prefs = null, whoTouched = false;
 const txDocs = new Map(), hist = new Map();
-let people = {}, budgets = {}, rates = { USD: 3.64, EUR: 4.25, UAH: 0.088 }, reports = {}, ownerId = null, profs = {};
+let people = {}, budgets = {}, bMonths = {}, rates = { USD: 3.64, EUR: 4.25, UAH: 0.088 }, reports = {}, ownerId = null, profs = {};
 let CATS = JSON.parse(JSON.stringify(DEF_CATS)), catsSaved = JSON.stringify(DEF_CATS);
 let ACCS = [{ id: 'cash', n: 'Готівка', g: 'Гаманець', st: 0 }, { id: 'card', n: 'Карта', g: 'Банк', st: 0 }], accsSaved = JSON.stringify(ACCS);
 let loaded = false, cache = null, aiBusy = false, merchCache = null;
@@ -382,9 +382,10 @@ function merchants() {
   return merchCache = m;
 }
 function balance(accId) { const a = ACCS.find(z => z.id === accId) || { st: 0 }; return mine().reduce((s, x) => x.t === 'i' && x.acc === accId ? s + x.a : x.t === 'e' && x.acc === accId ? s - x.a : x.t === 'tr' ? s + (x.to === accId ? x.a : 0) - (x.acc === accId ? x.a : 0) : s, +a.st || 0); }
+const limitsFor = k => bMonths[k] || budgets;
 function limits(l, k) {
   const isCur = k === curM(), day = isCur ? +today().slice(8) : daysIn(k);
-  return Object.entries(budgets).filter(([c, v]) => v > 0 && (TOP[c] || SUB[c])).map(([c, lim]) => { const s = spent(c, l), proj = isCur ? s / day * daysIn(k) : s; return { c, l: lim, s, proj, st: s > lim ? 'over' : proj > lim ? 'warn' : 'ok' }; });
+  return Object.entries(limitsFor(k)).filter(([c, v]) => v > 0 && (TOP[c] || SUB[c])).map(([c, lim]) => { const s = spent(c, l), proj = isCur ? s / day * daysIn(k) : s; return { c, l: lim, s, proj, st: s > lim ? 'over' : proj > lim ? 'warn' : 'ok' }; });
 }
 
 /* ---------- header ---------- */
@@ -527,6 +528,7 @@ function rBud() {
   $('subt').innerHTML = '';
   const k = S.month, l = inPer(mine(), k, 'm'), L = limits(l, k), isCur = k === curM();
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Ліміти: ${MON[+k.slice(5) - 1].toLowerCase()}</h2><button class="btn g s" id="editLim">Змінити</button></div>`;
+  h += `<p class="muted" style="margin:-4px 0 8px">${bMonths[k] ? 'Свої ліміти на цей місяць' : 'Загальні ліміти (для всіх місяців)'}</p>`;
   h += L.length ? `<div class="box">${L.map(x => `<button class="lr" data-drill="${esc(topOf(x.c))}"><div class="h"><span>${esc(icon(x.c))} ${esc(catName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">За цим темпом буде ${zl(x.proj)}</span>` : `Лишилось ${zl(x.l - x.s)}`}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
   const ex = tot(l, 'e');
   const pw = {}; l.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
@@ -702,13 +704,15 @@ async function saveCats() { catsSaved = JSON.stringify(CATS); indexCats(); cache
 async function saveAccs() { accsSaved = JSON.stringify(ACCS); render(true); if (db) { try { await db.doc('meta/accounts').set({ list: ACCS }); } catch (e) { onErr(e); } } }
 
 /* ---------- settings sheets ---------- */
+const limMonth = () => form && form.kind === 'lims' && form.arg && !form.arg.endsWith('?') ? form.arg : '';
 function openForm(kind, arg) { ed = null; rc = null; form = { kind, arg }; drawForm(); if (!sheet.open) sheet.showModal(); }
 function drawForm() {
   const k = form.kind; let h = '';
   const head = t => `<div class="shh"><h2>${t}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>`;
   if (k === 'prof') h = head("Моє ім'я") + `<div class="f"><label for="nick">Як вас підписувати</label><input id="nick" value="${esc(people[me] && people[me].nick || '')}" placeholder="Наприклад, Славік"></div><div class="f"><span class="l">Ваш колір (ним позначаються ваші записи в «Разом»)</span><div class="cols">${PCOL.map(c => { const by = whoIds().find(i => i !== me && whoCol(i) === c); return `<button data-pcol="${c}" aria-pressed="${whoCol(me) === c}" aria-label="${by ? 'Колір зайнятий: ' + esc(whoName(by)) : 'Колір'}" ${by ? 'disabled title="Зайнятий: ' + esc(whoName(by)) + '"' : ''} style="background:${c}">${whoCol(me) === c ? '✓' : ''}</button>`; }).join('')}</div></div><div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
   if (k === 'rates') h = head('Курси до злотого') + ['UAH', 'USD', 'EUR'].map(c => `<div class="f"><label for="r_${c}">1 ${c} = … zł</label><input id="r_${c}" inputmode="decimal" value="${rates[c]}"></div>`).join('') + `<div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
-  if (k === 'lims') h = head('Ліміти на місяць') + `<p class="muted">Сума в zł на місяць. Порожньо означає без ліміту. Можна на всю категорію або окрему підкатегорію.</p>` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" value="${budgets[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" value="${budgets[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`;
+  if (k === 'lims') { const m = limMonth(), base = (form.arg || '').replace('?', '') || S.month, src = m ? (bMonths[m] || budgets) : budgets;
+    h = head('Ліміти') + `<div class="seg"><button data-lm="" aria-pressed="${!m}">Усі місяці</button><button data-lm="${esc(base)}" aria-pressed="${!!m}">Тільки ${MON[+base.slice(5) - 1].toLowerCase()} ${base.slice(0, 4)}</button></div><p class="muted">${m ? (bMonths[m] ? 'Свої ліміти тільки на цей місяць. Інші місяці не змінюються.' : 'Зараз цей місяць бере загальні ліміти. Змініть суми й збережіть, і в нього будуть свої.') : 'Діють у кожному місяці, де не задано своїх.'} Сума в zł, порожньо означає без ліміту.</p>${m && bMonths[m] ? '<p><button class="btn g s" id="limReset">Повернути загальні для цього місяця</button></p>' : ''}` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" value="${src[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" value="${src[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`; }
   if (k === 'cats') { const t = form.arg || 'e'; h = head('Категорії') + `<div class="seg"><button data-ct="e" aria-pressed="${t === 'e'}">Витрати</button><button data-ct="i" aria-pressed="${t === 'i'}">Доходи</button></div><p class="muted">Натисніть на категорію, щоб змінити назву, іконку, колір і підкатегорії. Стрілками міняйте порядок.</p>` +
     CATS.map((c, i) => [c, i]).filter(([c]) => c.t === t).map(([c, i]) => `<div class="cl" style="${c.hid ? 'opacity:.45' : ''}"><span class="e">${esc(c.ic || '•')}</span><button class="nm" data-cedit="${esc(c.id)}">${esc(c.n)}<br><small class="muted">${c.s.filter(s => !s.hid).length} підкатегорій${c.hid ? ' · прихована' : ''}</small></button><button data-cup="${i}" aria-label="Вище">↑</button><button data-cdn="${i}" aria-label="Нижче">↓</button></div>`).join('') + `<div class="acts"><button class="btn a" data-addcat="${t}">+ Нова категорія</button></div>`; }
   if (k === 'cat') { const c = TOP[form.arg]; h = `<div class="shh"><button class="ib" id="toCats" aria-label="Назад">${I.back}</button><h2>Категорія</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><div class="two" style="grid-template-columns:84px minmax(0,1fr)"><div class="f"><label for="cIc">Іконка</label><input id="cIc" value="${esc(c.ic || '')}" style="text-align:center;font-size:22px" maxlength="8"></div><div class="f"><label for="cN">Назва</label><input id="cN" value="${esc(c.n)}"></div></div>
@@ -882,7 +886,7 @@ document.addEventListener('click', async ev => {
     if (b.id === 'aiGo') { runAi(S.month); return; }
     if (b.id === 'csv') { const l = inPer(mine(), S.month, 'm'); const csv = ['Дата;Тип;Сума zł;Категорія;Підкатегорія;Магазин;Нотатка;Рахунок;Чия'].concat(l.map(x => [x.d, x.t === 'e' ? 'Витрата' : x.t === 'i' ? 'Дохід' : 'Переказ', String(x.a).replace('.', ','), topN(x.c), subN(x.c), x.n, x.m, accN(x.acc), whoName(x.who)].map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';'))).join('\n'); try { await navigator.clipboard.writeText(csv); toast('Скопійовано: вставте в Excel або Google Таблиці'); } catch (e) { toast('Не вдалося скопіювати'); } return; }
     if (D.m) { openForm(D.m, D.m === 'cats' ? 'e' : undefined); return; }
-    if (b.id === 'editLim') { openForm('lims'); return; }
+    if (b.id === 'editLim') { openForm('lims', S.tab === 'bud' && bMonths[S.month] ? S.month : (S.tab === 'bud' ? S.month + '?' : '')); return; }
     if (b.id === 'accEdit') { openForm('accs'); return; }
     return;
   }
@@ -942,11 +946,13 @@ document.addEventListener('click', async ev => {
   if (b.id === 'subAdd') { readCatForm(); TOP[form.arg].s.push({ id: 's' + uid(), n: 'Нова підкатегорія' }); drawForm(); const ins = document.querySelectorAll('[data-sn]'); ins[ins.length - 1].select(); return; }
   if (b.id === 'cHide') { readCatForm(); const c = TOP[form.arg]; c.hid = !c.hid; await saveCats(); form = { kind: 'cats', arg: c.t }; drawForm(); return; }
   if (b.id === 'accAdd') { readAccForm(); ACCS.push({ id: 'a' + uid(), n: 'Новий рахунок', g: 'Інше', st: 0 }); drawForm(); return; }
+  if (D.lm !== undefined && form && form.kind === 'lims') { form.arg = D.lm; drawForm(); return; }
+  if (b.id === 'limReset') { const m = form.arg; delete bMonths[m]; sheet.close(); render(true); if (db) db.doc('meta/budgets').set({ limits: budgets, months: bMonths }).then(() => toast('Для цього місяця знову діють загальні ліміти')).catch(onErr); return; }
   if (b.id === 'fSave') {
     const k = form.kind;
     if (k === 'prof') { const cb = document.querySelector('[data-pcol][aria-pressed=true]'); const d = { ...(people[me] || {}), nick: $('nick').value.trim().slice(0, 30), color: cb ? cb.dataset.pcol : whoCol(me) }; delete d.placeholder; people[me] = d; sheet.close(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); return; }
     if (k === 'rates') { const nr = { ...rates }; ['UAH', 'USD', 'EUR'].forEach(c => { const v = pf($('r_' + c).value); if (v > 0) nr[c] = v; }); rates = nr; sheet.close(); if (db) db.doc('meta/rates').set(nr).catch(onErr); return; }
-    if (k === 'lims') { const nb = {}; document.querySelectorAll('[data-l]').forEach(i => { const v = pf(i.value); if (v > 0) nb[i.dataset.l] = v; }); budgets = nb; sheet.close(); render(true); if (db) db.doc('meta/budgets').set({ limits: nb }).then(() => toast('Ліміти збережено')).catch(onErr); return; }
+    if (k === 'lims') { const nb = {}, m = limMonth(); document.querySelectorAll('[data-l]').forEach(i => { const v = pf(i.value); if (v > 0) nb[i.dataset.l] = v; }); if (m) bMonths = { ...bMonths, [m]: nb }; else budgets = nb; sheet.close(); render(true); if (db) db.doc('meta/budgets').set({ limits: budgets, months: bMonths }).then(() => toast(m ? 'Ліміти на ' + MON[+m.slice(5) - 1].toLowerCase() + ' збережено' : 'Загальні ліміти збережено')).catch(onErr); return; }
     if (k === 'cat') { readCatForm(); const t = TOP[form.arg].t; await saveCats(); form = { kind: 'cats', arg: t }; drawForm(); toast('Збережено'); return; }
     if (k === 'accs') { readAccForm(); sheet.close(); await saveAccs(); return; }
   }
@@ -1048,7 +1054,7 @@ async function boot(saved) {
   let lastApplied = false;
   db.collection('people').onSnapshot(s => { people = {}; s.docs.forEach(d => people[d.id] = d.data()); if (!lastApplied && !s.metadata.fromCache) { lastApplied = true; applyAcctWho(); } rer(); if (user && user.profiles) user.profiles(whoIds()).then(p => { profs = p || {}; rer(); }).catch(() => {}); }, () => {});
   db.collection('reports').onSnapshot(s => { reports = {}; s.docs.forEach(d => reports[d.id] = d.data()); if (S.tab === 'bud') rer(); }, () => {});
-  db.doc('meta/budgets').onSnapshot(s => { if (s.exists) { budgets = { ...(s.data().limits || {}) }; rer(); } }, () => {});
+  db.doc('meta/budgets').onSnapshot(s => { if (s.exists) { budgets = { ...(s.data().limits || {}) }; bMonths = { ...(s.data().months || {}) }; rer(); } }, () => {});
   db.doc('meta/rates').onSnapshot(s => { if (s.exists) rates = { ...rates, ...s.data() }; }, () => {});
   db.doc('meta/owner').onSnapshot(s => { if (s.exists) { ownerId = s.data().id; rer(); } }, () => {});
   db.doc('meta/cats').onSnapshot(s => { if (s.exists && Array.isArray(s.data().list)) { catsSaved = JSON.stringify(s.data().list); if (!(form && form.kind === 'cat')) { CATS = JSON.parse(catsSaved); indexCats(); rer(); } } }, () => {});

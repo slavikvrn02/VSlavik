@@ -119,6 +119,7 @@ button.dh:hover{background:var(--card)}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
 .kp small{font-size:13px;color:var(--mut)}
+.ym{background:var(--card);border-radius:16px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--inc,#1f8a5b)}.ym .be{background:var(--exp)}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
 .acct{padding:12px 14px}.acct .ar{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.acct .ar:last-of-type{border:0}.acct .ar small{color:var(--mut);font-size:13px}.acct .chips{margin-top:6px}.acct p{margin:0}
 .kp.yt{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ysel{display:inline-flex;align-items:center;gap:4px;font:600 15px Outfit,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin-top:12px;cursor:pointer}
@@ -387,7 +388,7 @@ function limits(l, k) {
 }
 
 /* ---------- header ---------- */
-const pmode = () => S.tab === 'st' ? S.per : S.tab === 'acc' && !S.acc ? S.accPer : 'm';
+const pmode = () => S.tab === 'st' ? S.per : S.tab === 'acc' && !S.acc ? (S.accPer === 'ym' ? 'y' : S.accPer) : 'm';
 const yearMode = () => pmode() === 'y';
 const allMode = () => pmode() === 'a';
 const TITLES = { acc: 'Рахунки', more: 'Налаштування' };
@@ -562,7 +563,17 @@ function rAcc() {
   }
   const bs = ACCS.map(a => ({ ...a, b: balance(a.id) })), cap = bs.filter(a => a.b > 0).reduce((s, a) => s + a.b, 0), debt = bs.filter(a => a.b < 0).reduce((s, a) => s + a.b, 0);
   const groups = {}; bs.forEach(a => (groups[a.g || 'Інше'] = groups[a.g || 'Інше'] || []).push(a));
-  $('subt').innerHTML = subTabs([['m', 'Місяць'], ['y', 'Рік'], ['a', 'Весь час']], S.accPer);
+  $('subt').innerHTML = subTabs([['m', 'Місяць'], ['y', 'Рік'], ['a', 'Весь час'], ['ym', 'По місяцях']], S.accPer);
+  if (S.accPer === 'ym') {
+    const y = S.month.slice(0, 4), yl = inPer(mine(), S.month, 'y'), rows = [];
+    for (let i = 1; i <= 12; i++) { const k = y + '-' + pad(i); if (k > curM()) break; const ml = yl.filter(x => x.d.startsWith(k)); rows.push([k, i, tot(ml, 'i'), tot(ml, 'e')]); }
+    const mx = Math.max(1, ...rows.map(r => Math.max(r[2], r[3]))), ti = rows.reduce((s, r) => s + r[2], 0), te = rows.reduce((s, r) => s + r[3], 0);
+    let h = `<div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
+    h += rows.slice().reverse().map(([k, i, inc, e]) => `<div class="yr"><b>${MON[i - 1].slice(0, 3)}</b><span class="inc">${num(inc, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(e, 1).replace(/ /g, '\u2009')}</span><span class="${inc - e < 0 ? 'neg' : 'pos'}">${num(inc - e, 1).replace(/ /g, '\u2009')}</span><div class="yb"><i class="bi" style="width:${inc / mx * 100}%"></i><i class="be" style="width:${e / mx * 100}%"></i></div></div>`).join('');
+    h += `<div class="yr yt"><b>${y}</b><span class="inc">${num(ti, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(te, 1).replace(/ /g, '\u2009')}</span><span class="${ti - te < 0 ? 'neg' : 'pos'}">${num(ti - te, 1).replace(/ /g, '\u2009')}</span></div></div>`;
+    if (!rows.length) h = '<div class="empty"><b>За цей рік записів немає</b></div>';
+    setView(h); return;
+  }
   const L = inPer(mine(), S.month, S.accPer), inc = tot(L, 'i'), exp = tot(L, 'e'), st = S.accPer === 'a' ? ACCS.reduce((s, a) => s + (+a.st || 0), 0) : 0;
   let h = `<div class="kp"><div><span>Доходи</span><b class="inc">${num(inc, 1)}</b></div><div><span>Витрати</span><b class="exp">${num(exp, 1)}</b></div><div><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b></div></div>`;
   h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span><span>${zl(as.reduce((s, a) => s + a.b, 0), 1)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
@@ -1009,7 +1020,7 @@ function rememberWho() {
 }
 /* once the account's saved choice has loaded: last choice on this phone > this account's last choice > the person this account is */
 function applyAcctWho() {
-  if (!lsGet('accPer') && prefs && ['m', 'y', 'a'].includes(prefs.accPer) && S.accPer !== prefs.accPer) { S.accPer = prefs.accPer; render(true); }
+  if (!lsGet('accPer') && prefs && ['m', 'y', 'a', 'ym'].includes(prefs.accPer) && S.accPer !== prefs.accPer) { S.accPer = prefs.accPer; render(true); }
   if (whoTouched || lsGet('who') || !me) return;
   let w = (prefs && prefs.who) || (people[me] && people[me].lastWho) || me;
   const AL = aliases(); if (AL[w]) w = AL[w];
@@ -1019,7 +1030,7 @@ const defWho = () => S.who && S.who !== 'all' ? S.who : (me || 'owner');
 /* ---------- boot ---------- */
 async function boot(saved) {
   if (saved && saved.tab) { const { who, ...rest } = saved; Object.assign(S, rest); }
-  { const lw = lsGet('who'); if (lw) S.who = lw; const ap = lsGet('accPer'); if (['m', 'y', 'a'].includes(ap)) S.accPer = ap; }
+  { const lw = lsGet('who'); if (lw) S.who = lw; const ap = lsGet('accPer'); if (['m', 'y', 'a', 'ym'].includes(ap)) S.accPer = ap; }
   render(true);
   const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   const lt = setTimeout(() => { if (!loaded) $('view').innerHTML = '<div class="empty"><b>Дані поки не завантажились</b>Перевірте інтернет, сторінка спробує ще раз сама.</div>'; }, 10000);

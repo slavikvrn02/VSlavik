@@ -561,9 +561,10 @@ function rAcc() {
   }
   const bs = ACCS.map(a => ({ ...a, b: balance(a.id) })), cap = bs.filter(a => a.b > 0).reduce((s, a) => s + a.b, 0), debt = bs.filter(a => a.b < 0).reduce((s, a) => s + a.b, 0);
   const groups = {}; bs.forEach(a => (groups[a.g || 'Інше'] = groups[a.g || 'Інше'] || []).push(a));
-  let h = `<div class="kp"><div><span>Капітал</span><b class="pos">${num(cap, 1)}</b></div><div><span>Мінус</span><b class="neg">${num(debt, 1)}</b></div><div><span>Разом</span><b>${num(cap + debt, 1)}</b></div></div>`;
+  const L = mine(), inc = tot(L, 'i'), exp = tot(L, 'e'), st = ACCS.reduce((s, a) => s + (+a.st || 0), 0);
+  let h = `<div class="kp"><div><span>Доходи</span><b class="inc">${num(inc, 1)}</b></div><div><span>Витрати</span><b class="exp">${num(exp, 1)}</b></div><div><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b></div></div>`;
   h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span><span>${zl(as.reduce((s, a) => s + a.b, 0), 1)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
-  h += `<p class="muted" style="margin-top:14px">Баланс = початкова сума + доходи − витрати ± перекази. В історії з Money Manager є лише витрати, тому баланс від'ємний, як і там. Початкову суму можна вказати в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
+  h += `<p class="muted" style="margin-top:14px">Доходи й витрати тут за весь час (для вибраної людини або разом). Баланс рахунку = початкова сума + доходи − витрати ± перекази. Початкову суму можна вказати в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
   setView(h);
 }
 function acctBox() {

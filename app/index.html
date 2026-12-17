@@ -667,19 +667,58 @@ function guess(name, t) {
   return '';
 }
 const catList = t => CATS.filter(c => c.t === t && !c.hid).map(c => [c.id + ' = ' + c.n].concat(c.s.filter(s => !s.hid).map(s => '  ' + s.id + ' = ' + c.n + ' / ' + s.n)).join('\n')).join('\n');
+const MONRX = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+function parseDate(text) {
+  const t0 = today(), base = S.month;
+  const mk = (y, m, d) => { if (m < 1 || m > 12 || d < 1 || d > daysIn(y + '-' + pad(m))) return null; return y + '-' + pad(m) + '-' + pad(d); };
+  let m, d = null, rest = text;
+  const cut = r => { rest = text.replace(r, ' '); };
+  if ((m = text.match(/позавчора/i))) { const x = new Date(); x.setDate(x.getDate() - 2); d = ds(x); cut(m[0]); }
+  else if ((m = text.match(/вчора/i))) { const x = new Date(); x.setDate(x.getDate() - 1); d = ds(x); cut(m[0]); }
+  else if ((m = text.match(/сьогодні/i))) { d = t0; cut(m[0]); }
+  else if ((m = text.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?=\s|,|$)/))) { let y = m[3] ? +m[3] : +t0.slice(0, 4); if (y < 100) y += 2000; d = mk(y, +m[2], +m[1]); if (d && !m[3] && d > t0) d = mk(y - 1, +m[2], +m[1]); if (d) cut(m[0]); }
+  else if ((m = text.match(new RegExp('(\\d{1,2})\\s*(?:-?го\\s+)?(' + MONRX.join('|') + ')[а-яіїєґ]*', 'i')))) { const mo = MONRX.indexOf(m[2].toLowerCase().slice(0, 3)) + 1; let y = +t0.slice(0, 4); d = mk(y, mo, +m[1]); if (d && d > t0) d = mk(y - 1, mo, +m[1]); if (d) cut(m[0]); }
+  else if ((m = text.match(/(\d{1,2})\s*(?:-?го\s+)?(?:числа|число|-го|го)(?![а-яіїєґ])/i))) { let k = base; d = mk(+k.slice(0, 4), +k.slice(5), +m[1]); if (d && d > t0) { k = addM(k, -1); d = mk(+k.slice(0, 4), +k.slice(5), +m[1]); } if (d) cut(m[0]); }
+  return { d, rest };
+}
+function findMerchant(name) {
+  const ms = Object.values(merchants()), low = name.toLowerCase().trim(); if (!low) return null;
+  if (merchants()[low]) return merchants()[low];
+  const words = low.split(/[\s,.;:!?]+/).filter(w => w.length >= 3);
+  let best = null;
+  for (const r of ms) { const n = r.n.toLowerCase(); if (words.some(w => n === w || n.startsWith(w) || (w.length >= 4 && n.includes(w)) || w.startsWith(n) && n.length >= 3)) if (!best || r.cnt > best.cnt) best = r; }
+  return best;
+}
 async function quickAdd(text) {
-  const m = text.match(/(\d+(?:[.,]\d{1,2})?)/);
-  if (!m) { openEdit(null, { n: text }); return; }
+  const pd = parseDate(text);
+  const m = pd.rest.match(/(\d+(?:[.,]\d{1,2})?)/);
+  if (!m) { openEdit(null, { n: text, ...(pd.d ? { d: pd.d } : {}) }); return; }
   const a = pf(m[1]); let cur = 'PLN'; if (/грн|uah|₴/i.test(text)) cur = 'UAH'; else if (/\$|usd|дол/i.test(text)) cur = 'USD'; else if (/€|eur|євро/i.test(text)) cur = 'EUR';
   const t = /^\+|зарплат|зп\b|дохід|бонус|отрима|премі|кешбек/i.test(text) ? 'i' : 'e';
-  let name = text.replace(m[0], '').replace(/^\+/, '').replace(/zł|zl|злот\S*|грн|uah|₴|\$|usd|дол\S*|€|eur|євро/gi, '').replace(/\s+/g, ' ').trim();
-  const known = merchants()[name.toLowerCase()]; name = known ? known.n : name.charAt(0).toUpperCase() + name.slice(1);
-  let c = guess(name, t);
-  if (!c && sample && name) { try { const r = await sample.json(`Вибери одну категорію для запису "${name}" (${t === 'e' ? 'витрата' : 'дохід'}). Список id = назва:\n${catList(t)}\nВідповідай JSON {"c":"id"}.`, { modelTier: 'quick' }); if (r && (TOP[r.c] || SUB[r.c])) c = r.c; } catch (e) {} }
-  const x = { t, a: toPLN(a, cur), cur, oa: cur !== 'PLN' ? a : undefined, c, n: name, d: S.month === curM() ? today() : S.month + '-01', who: me || 'owner', acc: known ? known.acc || 'card' : 'card', phs: [] };
+  const raw = pd.rest.replace(m[0], ' ').replace(/^\s*\+/, '').replace(/zł|zl\b|злот\S*|грн|uah|₴|\$|usd|дол\S*|€|eur|євро/gi, ' ').replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const d = pd.d || (S.month === curM() ? today() : S.month + '-01');
+  let known = findMerchant(raw), name = known ? known.n : raw.charAt(0).toUpperCase() + raw.slice(1), note = '', c = known && typeOf(known.c) === t ? known.c : guess(raw, t);
+  if (sample && raw && !known) {
+    toast('Розбираю запис…');
+    try {
+      const top = Object.values(merchants()).sort((x, y) => y.cnt - x.cnt).slice(0, 120).map(r => r.n + ' → ' + r.c).join('\n');
+      const r = await sample.json(`Користувач коротко записав ${t === 'e' ? 'витрату' : 'дохід'}: "${raw}".
+Визнач: n — назву магазину/сервісу/джерела. Якщо це схоже на одну з уже використаних назв нижче (навіть скорочено, наприклад «тг» = Telegram), поверни ТОЧНО ту назву зі списку; інакше коротку нормальну назву з великої літери. m — коротку нотатку, якщо в тексті є щось понад назву (наприклад «підписка»), інакше "". c — id найточнішої підкатегорії (або категорії) зі списку категорій; якщо назва вже використовувалась, бери її категорію.
+Уже використані назви (назва → id категорії):
+${top}
+Категорії (id = назва):
+${catList(t)}
+Відповідай лише JSON {"n":"…","m":"…","c":"id"}.`, { modelTier: 'quick' });
+      if (r) { if (r.n) { const k2 = merchants()[String(r.n).toLowerCase()]; name = k2 ? k2.n : String(r.n).slice(0, 60); if (k2) known = k2; } if (r.m) note = String(r.m).slice(0, 80); if (TOP[r.c] || SUB[r.c]) c = r.c; }
+    } catch (e) {}
+  }
+  let rate;
+  if (cur !== 'PLN') { const rr = await nbpRate(cur, d); rate = rr ? rr.r : rates[cur]; }
+  const x = { t, a: cur === 'PLN' ? a : Math.round(a * rate * 100) / 100, cur, oa: cur !== 'PLN' ? a : undefined, rate: cur !== 'PLN' ? rate : undefined, c, n: name, m: note, d, who: me || 'owner', acc: known ? known.acc || 'card' : 'card', phs: [] };
   if (!c) { openEdit(null, x); return; }
   const id = await saveTx(x);
-  toast(`${x.n || topN(c)} · ${zl(x.a, 1)} → ${subN(c) || topN(c)}`, 'Змінити', () => { const y = all().find(z => z.id === id); if (y) openEdit(y); });
+  if (d.slice(0, 7) !== S.month) { S.month = d.slice(0, 7); render(true); }
+  toast(`${+d.slice(8)}.${d.slice(5, 7)} · ${x.n || topN(c)} · ${cur !== 'PLN' ? num(a, 1) + ' ' + cur + ' = ' : ''}${zl(x.a, 1)} → ${subN(c) || topN(c)}`, 'Змінити', () => { const y = all().find(z => z.id === id); if (y) openEdit(y); });
 }
 
 /* ---------- photos & receipt ---------- */

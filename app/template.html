@@ -358,7 +358,7 @@ const phsOf = x => x.phs || (x.ph ? [x.ph] : []);
 function all() {
   if (cache) return cache;
   const out = new Map(), AL = aliases(), W = w => AL[w] || w;
-  for (const [, doc] of hist) for (const it of doc.items || []) out.set(it.i, { id: it.i, who: W(doc.who || ownerId || 'owner'), t: it.t, a: it.a, c: it.c, d: it.d, n: it.n || '', m: it.m || '', acc: it.acc || 'card', cur: it.cur, oa: it.oa, h: 1 });
+  for (const [, doc] of hist) for (const it of doc.items || []) out.set(it.i, { id: it.i, who: W(doc.who || ownerId || 'owner'), t: it.t, a: it.a, c: it.c, d: it.d, n: it.n || '', m: it.m || '', acc: it.acc || 'card', cur: it.cur, oa: it.oa, rate: it.rate, h: 1 });
   for (const [id, d] of txDocs) { if (d.del) out.delete(id); else out.set(id, { ...d, id, who: W(d.who) }); }
   cache = [...out.values()].filter(x => typeof x.a === 'number' && x.d).sort((a, b) => b.d.localeCompare(a.d) || (b.ts || 0) - (a.ts || 0));
   return cache;
@@ -591,7 +591,7 @@ function drawEdit() {
   const accChips = (k, sel) => `<div class="chips">${ACCS.map(a => `<button data-${k}="${esc(a.id)}" aria-pressed="${sel === a.id}">${esc(a.n)}</button>`).join('')}</div>`;
   $('sb').innerHTML = `<div class="ed"><div class="shh"><h2>${e.id ? 'Запис' : 'Новий запис'}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>
    <div class="seg">${[['e', 'Витрата'], ['i', 'Дохід'], ['tr', 'Переказ']].map(([k, n]) => `<button data-et="${k}" aria-pressed="${e.t === k}">${n}</button>`).join('')}</div>
-   <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(fmtA(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a))}" placeholder="0,00"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
+   <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(fmtA(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a))}" placeholder="0,00"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].concat(e.cur && !['PLN', 'UAH', 'USD', 'EUR'].includes(e.cur) ? [e.cur] : []).map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
    ${e.cur && e.cur !== 'PLN' ? `<div class="f"><label for="eR">Курс 1 ${esc(e.cur)} у злотих · <span id="eRs" style="opacity:.8"></span></label><div class="nr"><input id="eR" inputmode="decimal" value="${esc(fmtR(e.rate))}"><b id="eRz" style="white-space:nowrap"></b></div></div>` : ''}
    ${tr ? '' : `<div class="f"><span class="l">Категорія</span><button class="pickb" id="pk">${e.c ? `<span style="font-size:20px">${esc(icon(e.c))}</span><span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ' › ' + esc(subN(e.c)) : ''}</span>` : '<span class="ph">Оберіть категорію</span>'}<span class="chev">${pickOpen ? '▴' : '▾'}</span></button>${pickOpen ? pickerHtml() : ''}</div>
    <div class="f"><label for="eN">${e.t === 'i' ? 'Від кого / звідки' : 'Магазин або назва'}</label><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Наприклад, робота' : 'Biedronka, Orlen, Netflix…'}" autocomplete="off"><div id="sugA"></div></div>`}

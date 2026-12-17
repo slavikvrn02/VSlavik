@@ -581,7 +581,7 @@ const sheet = $('sheet');
 let ed = null, pickOpen = false, pickTop = '', form = null, rc = null, rcPick = -1;
 function openEdit(x, pre) {
   form = null; rc = null;
-  ed = x ? { ...x, phs: phsOf(x).slice() } : { id: null, t: 'e', a: '', d: S.month === curM() ? today() : S.month + '-01', c: '', n: '', m: '', acc: 'card', who: me || 'owner', cur: 'PLN', phs: [], ...(pre || {}) };
+  ed = x ? { ...x, phs: phsOf(x).slice() } : { id: null, t: 'e', a: '', d: S.month === curM() ? today() : S.month + '-01', c: '', n: '', m: '', acc: 'card', who: defWho(), cur: 'PLN', phs: [], ...(pre || {}) };
   if (ed.cur && ed.cur !== 'PLN') { ed.rate = ed.rate || (ed.oa ? ed.a / ed.oa : rates[ed.cur]); ed.rateMan = !!x; ed.rateSrc = x ? 'збережений курс запису' : ''; }
   delete ed.ph; pickOpen = false; pickTop = ed.c ? topOf(ed.c) : '';
   drawEdit(); if (!sheet.open) sheet.showModal(); fetchRate();
@@ -752,7 +752,7 @@ ${catList(t)}
   }
   let rate;
   if (cur !== 'PLN') { const rr = await nbpRate(cur, d); rate = rr ? rr.r : rates[cur]; }
-  const x = { t, a: cur === 'PLN' ? a : Math.round(a * rate * 100) / 100, cur, oa: cur !== 'PLN' ? a : undefined, rate: cur !== 'PLN' ? rate : undefined, c, n: name, m: note, d, who: me || 'owner', acc: known ? known.acc || 'card' : 'card', phs: [] };
+  const x = { t, a: cur === 'PLN' ? a : Math.round(a * rate * 100) / 100, cur, oa: cur !== 'PLN' ? a : undefined, rate: cur !== 'PLN' ? rate : undefined, c, n: name, m: note, d, who: defWho(), acc: known ? known.acc || 'card' : 'card', phs: [] };
   if (!c) { openEdit(null, x); return; }
   const id = await saveTx(x);
   if (d.slice(0, 7) !== S.month) { S.month = d.slice(0, 7); render(true); }
@@ -767,7 +767,7 @@ async function shrink(file) {
 }
 async function onReceipt(file) {
   const blob = await shrink(file); form = null; ed = null; rcPick = -1;
-  rc = { store: '', d: today(), rows: [], who: me || 'owner', acc: 'card', ph: null, purl: URL.createObjectURL(blob), total: null, busy: true };
+  rc = { store: '', d: today(), rows: [], who: defWho(), acc: 'card', ph: null, purl: URL.createObjectURL(blob), total: null, busy: true };
   drawRc(); if (!sheet.open) sheet.showModal();
   const r0 = rc;
   const up = assets ? assets.upload(blob).then(r => { r0.ph = r.id; }).catch(() => {}) : Promise.resolve();
@@ -834,7 +834,7 @@ document.addEventListener('click', async ev => {
     if (b.id === 'back') { goBack(); return; }
     if (b.id === 'whoB') { S.whoOpen = !S.whoOpen; rHeader(); return; }
     if (b.closest('#tabs')) { NAV.length = 0; S.searching = false; S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
-    if (D.w) { S.who = D.w; S.whoOpen = false; render(true); return; }
+    if (D.w) { S.who = D.w; S.whoOpen = false; rememberWho(); render(true); return; }
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
     if (b.id === 'sum') { S.limOpen = !S.limOpen; rHeader(); return; }
     if (D.go) { NAV.length = 0; S.drill = ''; S.drillSub = ''; S.acc = ''; S.tab = D.go; S.limOpen = false; render(true); return; }
@@ -975,6 +975,14 @@ sheet.addEventListener('close', () => {
 });
 
 
+/* ---------- last chosen person: per phone (localStorage), else per account (people/{me}.lastWho) ---------- */
+function lsGet(k) { try { return localStorage.getItem('budget.' + k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem('budget.' + k, v); } catch (e) {} }
+function rememberWho() {
+  lsSet('who', S.who);
+  if (db && me && canWrite && people[me] && people[me].lastWho !== S.who) { people[me] = { ...people[me], lastWho: S.who }; db.doc('people/' + me).set(people[me]).catch(() => {}); }
+}
+const defWho = () => S.who && S.who !== 'all' ? S.who : (me || 'owner');
 /* ---------- boot ---------- */
 async function boot(saved) {
   if (saved && saved.tab) Object.assign(S, saved);
@@ -983,14 +991,15 @@ async function boot(saved) {
   const lt = setTimeout(() => { if (!loaded) $('view').innerHTML = '<div class="empty"><b>Дані поки не завантажились</b>Перевірте інтернет, сторінка спробує ще раз сама.</div>'; }, 10000);
   [db, user] = await Promise.all([use('db'), use('user')]);
   if (user) { try { me = await user.id(); } catch (e) {} try { if (await user.can('data.write') === false) canWrite = false; } catch (e) {} }
-  if (me && !(saved && saved.who)) { S.who = me; render(true); }
+  if (me && !(saved && saved.who)) { S.who = lsGet('who') || me; render(true); }
   use('sample').then(s => { sample = s; if (S.tab === 'bud') render(true); });
   use('assets').then(a => { assets = a; if (ed) { readEdit(); drawEdit(); } });
   if (!db) { clearTimeout(lt); $('view').innerHTML = '<div class="empty"><b>Увійдіть у Claude, щоб бачити спільний бюджет</b></div>'; return; }
   let rT = 0; const rer = () => { cache = null; merchCache = null; clearTimeout(rT); rT = setTimeout(() => render(S.tab !== 'more'), 30); };
   db.collection('tx').onSnapshot(s => { txDocs.clear(); s.docs.forEach(d => txDocs.set(d.id, d.data())); if (!s.metadata.fromCache) { loaded = true; clearTimeout(lt); } rer(); }, () => { loaded = true; rer(); });
   db.collection('hist').onSnapshot(s => { hist.clear(); s.docs.forEach(d => hist.set(d.id, d.data())); rer(); }, () => {});
-  db.collection('people').onSnapshot(s => { people = {}; s.docs.forEach(d => people[d.id] = d.data()); rer(); if (user && user.profiles) user.profiles(whoIds()).then(p => { profs = p || {}; rer(); }).catch(() => {}); }, () => {});
+  let lastApplied = false;
+  db.collection('people').onSnapshot(s => { people = {}; s.docs.forEach(d => people[d.id] = d.data()); if (!lastApplied && !s.metadata.fromCache) { lastApplied = true; const lw = me && people[me] && people[me].lastWho; if (lw && !lsGet('who') && !(saved && saved.who)) S.who = lw; } rer(); if (user && user.profiles) user.profiles(whoIds()).then(p => { profs = p || {}; rer(); }).catch(() => {}); }, () => {});
   db.collection('reports').onSnapshot(s => { reports = {}; s.docs.forEach(d => reports[d.id] = d.data()); if (S.tab === 'bud') rer(); }, () => {});
   db.doc('meta/budgets').onSnapshot(s => { if (s.exists) { budgets = { ...(s.data().limits || {}) }; rer(); } }, () => {});
   db.doc('meta/rates').onSnapshot(s => { if (s.exists) rates = { ...rates, ...s.data() }; }, () => {});

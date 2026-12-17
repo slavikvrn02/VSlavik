@@ -119,6 +119,7 @@ button.dh:hover{background:var(--card)}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
 .kp small{font-size:13px;color:var(--mut)}
+.acct{padding:12px 14px}.acct .ar{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.acct .ar:last-of-type{border:0}.acct .ar small{color:var(--mut);font-size:13px}.acct .chips{margin-top:6px}.acct p{margin:0}
 .kp.yt{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ysel{display:inline-flex;align-items:center;gap:4px;font:600 15px Outfit,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin-top:12px;cursor:pointer}
 .yrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -333,7 +334,7 @@ const NAVK = ['tab', 'sub', 'month', 'per', 'st', 'drill', 'drillSub', 'acc', 'd
 const snap = () => Object.fromEntries(NAVK.map(k => [k, S[k]]));
 function push() { const v = snap(), t = NAV[NAV.length - 1]; if (!t || JSON.stringify(t) !== JSON.stringify(v)) NAV.push(v); if (NAV.length > 40) NAV.shift(); }
 function goBack() { S.limOpen = false; S.whoOpen = false; if (NAV.length) Object.assign(S, NAV.pop()); else if (S.searching) S.searching = false; else if (S.drillSub) S.drillSub = ''; else if (S.drill) S.drill = ''; else if (S.acc) S.acc = ''; $('main').scrollTop = 0; render(true); }
-let db = null, user = null, sample = null, assets = null, me = null, canWrite = true;
+let db = null, user = null, sample = null, assets = null, me = null, canWrite = true, meInfo = null, prefs = null, whoTouched = false;
 const txDocs = new Map(), hist = new Map();
 let people = {}, budgets = {}, rates = { USD: 3.64, EUR: 4.25, UAH: 0.088 }, reports = {}, ownerId = null, profs = {};
 let CATS = JSON.parse(JSON.stringify(DEF_CATS)), catsSaved = JSON.stringify(DEF_CATS);
@@ -391,6 +392,7 @@ const allMode = () => S.tab === 'st' && S.per === 'a';
 const TITLES = { acc: 'Рахунки', more: 'Налаштування' };
 const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching);
 function rHeader() {
+  { const AL = aliases(); if (AL[S.who]) S.who = AL[S.who]; }
   const per = ['rec', 'st', 'bud'].includes(S.tab);
   $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
   $('todayL').textContent = today().slice(8) + '.' + today().slice(5, 7);
@@ -422,7 +424,7 @@ function render(force) {
   if (S.tab === 'more' && drawn === key && !force) return;
   drawn = key;
   ({ rec: rRec, st: rSt, bud: rBud, acc: rAcc, more: rMore })[S.tab]();
-  window.claude?.hot?.snapshot?.(() => ({ tab: S.tab, sub: S.sub, month: S.month, per: S.per, who: S.who, st: S.st, drill: S.drill, drillSub: S.drillSub }));
+  window.claude?.hot?.snapshot?.(() => ({ tab: S.tab, sub: S.sub, month: S.month, per: S.per, st: S.st, drill: S.drill, drillSub: S.drillSub }));
 }
 function setView(h) { const a = document.activeElement, keepQ = a && a.id === 'q', pos = keepQ ? a.selectionStart : 0; $('view').innerHTML = h; if (keepQ && $('q')) { $('q').focus(); try { $('q').setSelectionRange(pos, pos); } catch (e) {} } }
 function txRow(x) {
@@ -564,9 +566,20 @@ function rAcc() {
   h += `<p class="muted" style="margin-top:14px">Баланс = початкова сума + доходи − витрати ± перекази. В історії з Money Manager є лише витрати, тому баланс від'ємний, як і там. Початкову суму можна вказати в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
   setView(h);
 }
+function acctBox() {
+  const nm = (meInfo && meInfo.name) || (profs[me] && profs[me].name) || '', em = meInfo && meInfo.email;
+  let h = `<h2 style="margin-top:6px">Акаунт на цьому пристрої</h2><div class="box acct">`;
+  if (!me) return h + `<p><b>Вхід у Claude не виконано</b></p><p class="muted">Застосунок відкрито без акаунта (або за публічним посиланням), тому записувати не можна. Останній вибір людини пам'ятається тільки на цьому телефоні. Увійдіть у Claude тим акаунтом, з яким з вами поділились застосунком.</p></div>`;
+  h += `<div class="ar"><span class="muted">Увійшли як</span><b>${esc(nm || whoName(me))}</b>${em ? `<small>${esc(em)}</small>` : ''}</div>`;
+  h += `<div class="ar"><span class="muted">Права</span>${canWrite ? '<b>Можна додавати й редагувати записи</b>' : '<b style="color:var(--exp)">Тільки перегляд</b><small>Власник має відкрити вам доступ: «Поділитися» › ваша пошта › роль Contributor або Editor.</small>'}</div>`;
+  const opts = [me].concat(me !== ownerId ? unclaimed() : []);
+  h += `<div class="ar"><span class="muted">Цей акаунт — це</span><div class="chips">${opts.map(id => `<button ${id === me ? 'aria-pressed="true" disabled' : `data-claim="${esc(id)}"`}><i class="dot" style="background:${esc(whoCol(id))}"></i>${esc(id === me ? whoName(me) : people[id].nick)}</button>`).join('')}</div></div>`;
+  h += `<p class="muted" style="margin:10px 0 0">Застосунок відкривається під тим, кого ви вибрали востаннє (зараз: <b>${esc(S.who === 'all' ? 'Разом' : whoName(S.who))}</b>). Нові записи одразу підписуються цією людиною.</p></div>`;
+  return h;
+}
 function rMore() {
   $('subt').innerHTML = '';
-  setView(`<div class="menu" style="margin-top:8px">
+  setView(acctBox() + `<div class="menu" style="margin-top:8px">
    <button data-m="prof">Моє ім'я і колір <span>${esc(people[me] && people[me].nick || 'не вказано')}</span></button>
    <button data-m="cats">Категорії та підкатегорії <span>${CATS.filter(c => !c.hid).length}</span></button>
    <button data-m="accs">Рахунки <span>${ACCS.length}</span></button>
@@ -848,7 +861,7 @@ document.addEventListener('click', async ev => {
     if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }
     if (D.stt) { S.st = D.stt; S.drill = ''; render(true); return; }
     if (D.acc !== undefined) { push(); S.acc = D.acc; render(true); return; }
-    if (D.claim) { const p0 = people[D.claim] || {}, d = { nick: p0.nick || '', color: p0.color || whoCol(me), alias: D.claim }; people[me] = d; cache = null; S.who = me; render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); toast('Готово, записи тепер ваші'); return; }
+    if (D.claim) { const p0 = people[D.claim] || {}, d = { nick: p0.nick || '', color: p0.color || whoCol(me), alias: D.claim }; people[me] = d; cache = null; S.who = me; rememberWho(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); toast('Готово, записи тепер ваші'); return; }
     if (D.newd) { openEdit(null, { d: D.newd }); return; }
     if (D.e) { const x = all().find(z => z.id === D.e); if (x) openEdit(x); return; }
     if (b.id === 'fab') { openEdit(null); return; }
@@ -979,19 +992,32 @@ sheet.addEventListener('close', () => {
 function lsGet(k) { try { return localStorage.getItem('budget.' + k) || ''; } catch (e) { return ''; } }
 function lsSet(k, v) { try { localStorage.setItem('budget.' + k, v); } catch (e) {} }
 function rememberWho() {
-  lsSet('who', S.who);
-  if (db && me && canWrite && people[me] && people[me].lastWho !== S.who) { people[me] = { ...people[me], lastWho: S.who }; db.doc('people/' + me).set(people[me]).catch(() => {}); }
+  whoTouched = true; lsSet('who', S.who);
+  if (!db || !me) return;
+  prefs = { ...(prefs || {}), who: S.who };
+  db.doc('data/users/' + me + '/prefs').set(prefs).catch(() => {});
+  if (canWrite && people[me] && people[me].lastWho !== S.who) { people[me] = { ...people[me], lastWho: S.who }; db.doc('people/' + me).set(people[me]).catch(() => {}); }
+}
+/* once the account's saved choice has loaded: last choice on this phone > this account's last choice > the person this account is */
+function applyAcctWho() {
+  if (whoTouched || lsGet('who') || !me) return;
+  let w = (prefs && prefs.who) || (people[me] && people[me].lastWho) || me;
+  const AL = aliases(); if (AL[w]) w = AL[w];
+  if (w !== S.who) { S.who = w; render(true); }
 }
 const defWho = () => S.who && S.who !== 'all' ? S.who : (me || 'owner');
 /* ---------- boot ---------- */
 async function boot(saved) {
-  if (saved && saved.tab) Object.assign(S, saved);
+  if (saved && saved.tab) { const { who, ...rest } = saved; Object.assign(S, rest); }
+  { const lw = lsGet('who'); if (lw) S.who = lw; }
   render(true);
   const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   const lt = setTimeout(() => { if (!loaded) $('view').innerHTML = '<div class="empty"><b>Дані поки не завантажились</b>Перевірте інтернет, сторінка спробує ще раз сама.</div>'; }, 10000);
   [db, user] = await Promise.all([use('db'), use('user')]);
   if (user) { try { me = await user.id(); } catch (e) {} try { if (await user.can('data.write') === false) canWrite = false; } catch (e) {} }
-  if (me && !(saved && saved.who)) { S.who = lsGet('who') || me; render(true); }
+  if (user && user.me) { try { meInfo = await user.me(); } catch (e) {} }
+  if (me && !lsGet('who')) { S.who = me; render(true); }
+  if (db && me) db.doc('data/users/' + me + '/prefs').onSnapshot(s => { if (s.metadata && s.metadata.fromCache) return; prefs = s.exists ? s.data() : {}; applyAcctWho(); }, () => { prefs = prefs || {}; applyAcctWho(); });
   use('sample').then(s => { sample = s; if (S.tab === 'bud') render(true); });
   use('assets').then(a => { assets = a; if (ed) { readEdit(); drawEdit(); } });
   if (!db) { clearTimeout(lt); $('view').innerHTML = '<div class="empty"><b>Увійдіть у Claude, щоб бачити спільний бюджет</b></div>'; return; }
@@ -999,7 +1025,7 @@ async function boot(saved) {
   db.collection('tx').onSnapshot(s => { txDocs.clear(); s.docs.forEach(d => txDocs.set(d.id, d.data())); if (!s.metadata.fromCache) { loaded = true; clearTimeout(lt); } rer(); }, () => { loaded = true; rer(); });
   db.collection('hist').onSnapshot(s => { hist.clear(); s.docs.forEach(d => hist.set(d.id, d.data())); rer(); }, () => {});
   let lastApplied = false;
-  db.collection('people').onSnapshot(s => { people = {}; s.docs.forEach(d => people[d.id] = d.data()); if (!lastApplied && !s.metadata.fromCache) { lastApplied = true; const lw = me && people[me] && people[me].lastWho; if (lw && !lsGet('who') && !(saved && saved.who)) S.who = lw; } rer(); if (user && user.profiles) user.profiles(whoIds()).then(p => { profs = p || {}; rer(); }).catch(() => {}); }, () => {});
+  db.collection('people').onSnapshot(s => { people = {}; s.docs.forEach(d => people[d.id] = d.data()); if (!lastApplied && !s.metadata.fromCache) { lastApplied = true; applyAcctWho(); } rer(); if (user && user.profiles) user.profiles(whoIds()).then(p => { profs = p || {}; rer(); }).catch(() => {}); }, () => {});
   db.collection('reports').onSnapshot(s => { reports = {}; s.docs.forEach(d => reports[d.id] = d.data()); if (S.tab === 'bud') rer(); }, () => {});
   db.doc('meta/budgets').onSnapshot(s => { if (s.exists) { budgets = { ...(s.data().limits || {}) }; rer(); } }, () => {});
   db.doc('meta/rates').onSnapshot(s => { if (s.exists) rates = { ...rates, ...s.data() }; }, () => {});

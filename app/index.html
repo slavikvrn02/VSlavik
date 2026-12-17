@@ -471,7 +471,7 @@ function rSt() {
   }
   const ents = Object.entries(byCat(l, S.st, true)).sort((a, b) => b[1] - a[1]), total = tot(l, S.st);
   if (!ents.length) { setView(h + `<div class="empty"><b>Немає ${S.st === 'e' ? 'витрат' : 'доходів'} за цей період</b></div>`); return; }
-  h += donut(ents, total) + ents.map(([c, v]) => `<button class="cr" data-drill="${esc(c)}"><span class="pc" style="background:${COL[c]}">${Math.round(v / total * 100)}%</span><span class="nm">${esc(icon(c))} ${esc(topN(c))}</span><span class="a">${num(v, 1)}</span></button>`).join('');
+  h += ents.map(([c, v]) => `<button class="cr" data-drill="${esc(c)}"><span class="pc" style="background:${COL[c]}">${Math.round(v / total * 100)}%</span><span class="nm">${esc(icon(c))} ${esc(topN(c))}</span><span class="a">${num(v, 1)}</span></button>`).join('');
   setView(h);
 }
 function rBud() {

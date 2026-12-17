@@ -119,6 +119,11 @@ button.dh:hover{background:var(--card)}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
 .kp small{font-size:13px;color:var(--mut)}
+.kp.yt{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ysel{display:inline-flex;align-items:center;gap:4px;font:600 15px Outfit,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin-top:12px;cursor:pointer}
+.yrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.yrs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font:600 14px Outfit,sans-serif;color:var(--ink);cursor:pointer}
+.yrs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .box{background:var(--card);border-radius:18px;padding:4px 16px;margin:10px 0}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin:12px 0}
 .seg button{flex:1;border:0;background:none;border-radius:10px;min-height:40px;font-weight:600;color:var(--mut)}
@@ -466,7 +471,10 @@ function rRec() {
   }
   if (S.sub === 'mon') {
     const y = S.month.slice(0, 4), yl = inPer(mine(), S.month, 'y');
-    h += `<div class="kp"><div><span>Дохід ${y}</span><b class="inc">${num(tot(yl, 'i'))}</b></div><div><span>Витрати ${y}</span><b class="exp">${num(tot(yl, 'e'))}</b></div><div><span>Разом</span><b>${num(tot(yl, 'i') - tot(yl, 'e'))}</b></div></div>`;
+    const ys = [...new Set(mine().map(x => x.d.slice(0, 4)).concat(curM().slice(0, 4)))].sort().reverse();
+    h += `<button class="ysel" id="ysel" aria-expanded="${!!S.yOpen}">${y} рік <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${S.yOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg></button>`;
+    if (S.yOpen) h += `<div class="yrs">${ys.map(v => `<button data-year="${v}" aria-pressed="${v === y}">${v}</button>`).join('')}</div>`;
+    h += `<button class="kp yt" data-yt="1" aria-label="Вибрати рік"><div><span>Дохід ${y}</span><b class="inc">${num(tot(yl, 'i'))}</b></div><div><span>Витрати ${y}</span><b class="exp">${num(tot(yl, 'e'))}</b></div><div><span>Разом</span><b>${num(tot(yl, 'i') - tot(yl, 'e'))}</b></div></button>`;
     for (let i = 12; i >= 1; i--) { const k = y + '-' + pad(i), ml = yl.filter(x => x.d.startsWith(k)); if (!ml.length && k > curM()) continue;
       const e = tot(ml, 'e'), inc = tot(ml, 'i');
       h += `<button class="mo" data-month="${k}"><span><b>${MON[i - 1]}</b><br><span>1.${pad(i)} – ${daysIn(k)}.${pad(i)}</span></span><span class="a inc">${num(inc, 1)}</span><span class="a exp">${num(e, 1)}<small>${num(inc - e, 1)}</small></span></button>`; }
@@ -833,6 +841,8 @@ document.addEventListener('click', async ev => {
     if (D.sub) { NAV.length = 0; if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else { S.sub = D.sub; S.searching = false; } render(true); return; }
     if (b.id === 'srch') { if (!S.searching) push(); S.searching = !S.searching; S.q = ''; S.focusQ = S.searching; render(true); return; }
     if (D.day) { S.day = S.day === D.day ? '' : D.day; render(true); return; }
+    if (b.id === 'ysel' || D.yt) { S.yOpen = !S.yOpen; render(true); return; }
+    if (D.year) { S.yOpen = false; const m = D.year === curM().slice(0, 4) ? curM() : D.year + '-12'; S.month = m; S.day = ''; render(true); return; }
     if (D.month) { push(); S.month = D.month; if (S.tab === 'rec') S.sub = 'day'; else S.per = 'm'; $('main').scrollTop = 0; render(true); return; }
     if (D.drill !== undefined) { push(); S.drill = D.drill; S.drillSub = ''; if (S.tab !== 'st') { S.tab = 'st'; S.per = 'm'; S.st = 'e'; } $('main').scrollTop = 0; render(true); return; }
     if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }

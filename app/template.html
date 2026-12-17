@@ -76,6 +76,9 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .dh .w.we{background:#4c8dff;color:#fff}
 .dh .s{margin-left:auto;display:flex;gap:16px;font-size:15.75px;font-weight:600}
 .dh .s .exp{color:light-dark(#d92d20,#ff6b5e)}
+.dh .s:has(.sp){flex-wrap:wrap;justify-content:flex-end;row-gap:2px}
+.dh>.muted{white-space:nowrap}
+.dh .sp{flex-basis:100%;display:flex;justify-content:flex-end;gap:12px;font-size:13px;font-weight:600;white-space:nowrap}
 button.dh{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;cursor:pointer}
 button.dh:hover{background:var(--card)}
 .dh .pl{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1;flex:none}
@@ -336,9 +339,9 @@ const phsOf = x => x.phs || (x.ph ? [x.ph] : []);
 /* ---------- data ---------- */
 function all() {
   if (cache) return cache;
-  const out = new Map();
-  for (const [, doc] of hist) for (const it of doc.items || []) out.set(it.i, { id: it.i, who: doc.who || ownerId || 'owner', t: it.t, a: it.a, c: it.c, d: it.d, n: it.n || '', m: it.m || '', acc: it.acc || 'card', cur: it.cur, oa: it.oa, h: 1 });
-  for (const [id, d] of txDocs) { if (d.del) out.delete(id); else out.set(id, { ...d, id }); }
+  const out = new Map(), AL = aliases(), W = w => AL[w] || w;
+  for (const [, doc] of hist) for (const it of doc.items || []) out.set(it.i, { id: it.i, who: W(doc.who || ownerId || 'owner'), t: it.t, a: it.a, c: it.c, d: it.d, n: it.n || '', m: it.m || '', acc: it.acc || 'card', cur: it.cur, oa: it.oa, h: 1 });
+  for (const [id, d] of txDocs) { if (d.del) out.delete(id); else out.set(id, { ...d, id, who: W(d.who) }); }
   cache = [...out.values()].filter(x => typeof x.a === 'number' && x.d).sort((a, b) => b.d.localeCompare(a.d) || (b.ts || 0) - (a.ts || 0));
   return cache;
 }
@@ -347,7 +350,9 @@ const inPer = (list, k, per) => list.filter(x => x.d.startsWith(per === 'y' ? k.
 const tot = (l, t) => l.reduce((s, x) => s + (x.t === t ? x.a : 0), 0);
 function byCat(l, t, top) { const m = {}; l.forEach(x => { if (x.t !== t) return; const k = top ? topOf(x.c) : x.c; m[k] = (m[k] || 0) + x.a; }); return m; }
 const spent = (c, l) => l.reduce((s, x) => s + (x.t === 'e' && (x.c === c || topOf(x.c) === c) ? x.a : 0), 0);
-function whoIds() { const s = new Set(Object.keys(people)); all().forEach(x => x.who && s.add(x.who)); if (me) s.add(me); return [...s].sort((a, b) => (a === ownerId ? -1 : b === ownerId ? 1 : 0) || a.localeCompare(b)); }
+function aliases() { const m = {}; for (const id in people) if (people[id] && people[id].alias) m[people[id].alias] = id; return m; }
+const unclaimed = () => { const AL = aliases(); return Object.keys(people).filter(id => people[id] && people[id].placeholder && !AL[id]); };
+function whoIds() { const AL = aliases(), s = new Set(Object.keys(people).filter(id => !AL[id])); all().forEach(x => x.who && s.add(x.who)); if (me) s.add(me); return [...s].sort((a, b) => (a === ownerId ? -1 : b === ownerId ? 1 : 0) || a.localeCompare(b)); }
 function whoName(id) { if (people[id] && people[id].nick) return people[id].nick; if (profs[id] && profs[id].name) return profs[id].name.split(' ')[0]; return id === me ? 'Я' : 'Партнер'; }
 const whoCol = id => people[id] && people[id].color || PCOL[Math.max(0, whoIds().indexOf(id)) % PCOL.length];
 function merchants() {
@@ -408,11 +413,16 @@ function txRow(x) {
   const dot = S.who === 'all' && whoIds().length > 1 ? `<i class="dot" style="background:${esc(whoCol(x.who))}"></i>` : '';
   return `<button class="tx" data-e="${esc(x.id)}"><span class="c">${left}</span><span class="m"><b>${esc(x.n || (tr ? '' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${tr ? '' : esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
 }
+function split(L) {
+  if (S.who !== 'all' || whoIds().length < 2) return '';
+  const by = {}; L.forEach(x => { if (x.t === 'e') by[x.who] = (by[x.who] || 0) + x.a; });
+  return `<span class="sp">${whoIds().map(w => `<span style="color:${esc(whoCol(w))}">${esc(whoName(w))} ${num(by[w] || 0, 1)}</span>`).join('')}</span>`;
+}
 function dayBlocks(list) {
   const days = {}; list.forEach(x => (days[x.d] = days[x.d] || []).push(x));
   return Object.keys(days).sort().reverse().map(d => {
     const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)), wd = (dt.getDay() + 6) % 7, L = days[d], i = tot(L, 'i');
-    return `<button class="dh" data-newd="${d}" aria-label="Додати запис на ${+d.slice(8)} ${MONS[+d.slice(5, 7) - 1]}"><span class="d">${+d.slice(8)}</span><span class="w ${wd >= 5 ? 'we' : ''}">${WD[wd]}</span><span class="muted">${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span><span class="s">${i ? `<span class="inc">${num(i, 1)}</span>` : ''}<span class="exp">${num(tot(L, 'e'), 1)}</span></span></button>${L.map(txRow).join('')}`;
+    return `<button class="dh" data-newd="${d}" aria-label="Додати запис на ${+d.slice(8)} ${MONS[+d.slice(5, 7) - 1]}"><span class="d">${+d.slice(8)}</span><span class="w ${wd >= 5 ? 'we' : ''}">${WD[wd]}</span><span class="muted">${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span><span class="s">${i ? `<span class="inc">${num(i, 1)}</span>` : ''}<span class="exp">${num(tot(L, 'e'), 1)}</span>${split(L)}</span></button>${L.map(txRow).join('')}`;
   }).join('');
 }
 const subTabs = (items, cur, extra) => `<div class="subt pad">${items.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}<span class="sp"></span>${extra || ''}</div>`;
@@ -426,6 +436,8 @@ function rRec() {
     else h += '<p class="muted">Почніть вводити назву магазину, нотатку або категорію.</p>';
     setView(h); if (S.focusQ) { S.focusQ = false; $('q').focus(); } return;
   }
+  const uc = me && me !== ownerId && !(people[me] && (people[me].nick || people[me].alias)) ? unclaimed() : [];
+  if (uc.length) h += `<div class="howto" style="margin-top:12px">${uc.map(id => `<p style="margin:0 0 10px"><b>Ви ${esc(people[id].nick)}?</b> Ваші записи з Money Manager уже тут. Підтвердіть, і вони стануть вашими.</p><p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn a s" data-claim="${esc(id)}">Так, я ${esc(people[id].nick)}</button><button class="btn g s" data-m="prof">Ні, я інша людина</button></p>`).join('')}</div>`;
   const l = inPer(mine(), S.month, 'm');
   if (S.sub === 'day') h += dayBlocks(l) || `<div class="empty"><b>За ${MON[+S.month.slice(5) - 1].toLowerCase()} записів немає</b>Сфотографуйте чек або напишіть «кава 12» внизу.</div>`;
   if (S.sub === 'cal') {
@@ -812,6 +824,7 @@ document.addEventListener('click', async ev => {
     if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }
     if (D.stt) { S.st = D.stt; S.drill = ''; render(true); return; }
     if (D.acc !== undefined) { push(); S.acc = D.acc; render(true); return; }
+    if (D.claim) { const p0 = people[D.claim] || {}, d = { nick: p0.nick || '', color: p0.color || whoCol(me), alias: D.claim }; people[me] = d; cache = null; S.who = me; render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); toast('Готово, записи тепер ваші'); return; }
     if (D.newd) { openEdit(null, { d: D.newd }); return; }
     if (D.e) { const x = all().find(z => z.id === D.e); if (x) openEdit(x); return; }
     if (b.id === 'fab') { openEdit(null); return; }
@@ -880,7 +893,7 @@ document.addEventListener('click', async ev => {
   if (b.id === 'accAdd') { readAccForm(); ACCS.push({ id: 'a' + uid(), n: 'Новий рахунок', g: 'Інше', st: 0 }); drawForm(); return; }
   if (b.id === 'fSave') {
     const k = form.kind;
-    if (k === 'prof') { const cb = document.querySelector('[data-pcol][aria-pressed=true]'); const d = { nick: $('nick').value.trim().slice(0, 30), color: cb ? cb.dataset.pcol : whoCol(me) }; people[me] = d; sheet.close(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); return; }
+    if (k === 'prof') { const cb = document.querySelector('[data-pcol][aria-pressed=true]'); const d = { ...(people[me] || {}), nick: $('nick').value.trim().slice(0, 30), color: cb ? cb.dataset.pcol : whoCol(me) }; delete d.placeholder; people[me] = d; sheet.close(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); return; }
     if (k === 'rates') { const nr = { ...rates }; ['UAH', 'USD', 'EUR'].forEach(c => { const v = pf($('r_' + c).value); if (v > 0) nr[c] = v; }); rates = nr; sheet.close(); if (db) db.doc('meta/rates').set(nr).catch(onErr); return; }
     if (k === 'lims') { const nb = {}; document.querySelectorAll('[data-l]').forEach(i => { const v = pf(i.value); if (v > 0) nb[i.dataset.l] = v; }); budgets = nb; sheet.close(); render(true); if (db) db.doc('meta/budgets').set({ limits: nb }).then(() => toast('Ліміти збережено')).catch(onErr); return; }
     if (k === 'cat') { readCatForm(); const t = TOP[form.arg].t; await saveCats(); form = { kind: 'cats', arg: t }; drawForm(); toast('Збережено'); return; }

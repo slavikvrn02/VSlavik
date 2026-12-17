@@ -118,6 +118,7 @@ button.dh:hover{background:var(--card)}
 .kp div{background:var(--card);border-radius:16px;padding:12px 14px}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
+.kpb button{background:var(--card);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:block}.kpb button small{display:block;margin-top:2px;font-size:12px}.kpb button:active{opacity:.7}
 .kp small{font-size:13px;color:var(--mut)}
 .ymb{margin-top:12px;padding:12px}.ymc{width:100%;height:auto;display:block;margin-top:6px}.ymb .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.ymb .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .ym{background:var(--card);border-radius:16px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--inc,#1f8a5b)}.ym .be{background:var(--exp)}.ym button.yr{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
@@ -579,7 +580,8 @@ function rAcc() {
     setView(h); return;
   }
   const L = inPer(mine(), S.month, S.accPer), inc = tot(L, 'i'), exp = tot(L, 'e'), st = S.accPer === 'a' ? ACCS.reduce((s, a) => s + (+a.st || 0), 0) : 0;
-  let h = `<div class="kp"><div><span>Доходи</span><b class="inc">${num(inc, 1)}</b></div><div><span>Витрати</span><b class="exp">${num(exp, 1)}</b></div><div><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b></div></div>`;
+  const pl = S.accPer === 'm' ? 'за ' + MON[+S.month.slice(5) - 1].toLowerCase() : S.accPer === 'y' ? 'за ' + S.month.slice(0, 4) + ' рік' : 'за весь час';
+  let h = `<div class="kp kpb"><button data-go="i"><span>Доходи</span><b class="inc">${num(inc, 1)}</b><small>по категоріях ›</small></button><button data-go="e"><span>Витрати</span><b class="exp">${num(exp, 1)}</b><small>по категоріях ›</small></button><button data-go="net"><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b><small>графік по місяцях ›</small></button></div>`;
   h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span><span>${zl(as.reduce((s, a) => s + a.b, 0), 1)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
   h += `<p class="muted" style="margin-top:14px">Доходи й витрати вгорі — за вибраний період (місяць, рік або весь час), для вибраної людини або разом. Баланси рахунків — завжди за весь час. Баланс рахунку = початкова сума + доходи − витрати ± перекази. Початкову суму можна вказати в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
   setView(h);

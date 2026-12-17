@@ -224,8 +224,12 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:38px;padding:0 12px;flex:none}
-.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:40;display:grid;place-items:center;padding:16px}
-.lb img{max-width:100%;max-height:100%;border-radius:8px}
+dialog.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:rgba(0,0,0,.94);padding:16px;cursor:zoom-out}
+dialog.lb[open]{display:grid;place-items:center}
+dialog.lb::backdrop{background:rgba(0,0,0,.6)}
+.lb .lx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.lb img{max-width:100%;max-height:calc(100vh - 32px);border-radius:8px;object-fit:contain}
+.prev{cursor:zoom-in}
 .ce{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;gap:6px;align-items:center;margin:6px 0}
 .ce input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;width:100%}
 .ce button{width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);padding:0}
@@ -276,7 +280,7 @@ claude-share{display:contents}
 <input type="file" id="phIn" accept="image/*" multiple class="vh">
 <div class="lpm" id="lpm" hidden role="menu"><button id="lpEdit" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Редагувати</button><button id="lpDel" class="del" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Видалити</button></div>
 <div class="toast" id="toast" hidden></div>
-<div class="lb" id="lb" hidden><img alt="Фото чеку" id="lbi"></div>
+<dialog class="lb" id="lb" aria-label="Фото чеку"><button class="lx" aria-label="Закрити фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="Фото чеку" id="lbi"></dialog>
 
 <script>
 {
@@ -768,7 +772,7 @@ async function onReceipt(file) {
 }
 function drawRc() {
   const r = rc, s = r.rows.reduce((t, x) => t + (pf(x.a) || 0), 0);
-  $('sb').innerHTML = `<div class="shh"><h2>Чек</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><img class="prev" src="${r.purl}" alt="Фото чеку">` + (r.busy ? '<div class="spin"></div><p class="muted" style="text-align:center">Claude читає чек і розкладає покупки по категоріях…</p>' : `
+  $('sb').innerHTML = `<div class="shh"><h2>Чек</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><img class="prev" src="${r.purl}" data-lbu="${r.purl}" alt="Фото чеку — натисніть, щоб відкрити">` + (r.busy ? '<div class="spin"></div><p class="muted" style="text-align:center">Claude читає чек і розкладає покупки по категоріях…</p>' : `
    ${r.err ? `<p class="exp">${esc(r.err)}</p>` : ''}
    <div class="two"><div class="f"><label for="rS">Магазин</label><input id="rS" value="${esc(r.store)}"></div><div class="f"><label for="rD">Дата</label><input id="rD" type="date" value="${esc(r.d)}"></div></div>
    ${r.rows.map((x, i) => `<div class="rc"><button class="pickb" data-rpk="${i}">${x.c ? `${esc(icon(x.c))} <span>${esc(subN(x.c) || topN(x.c))}</span>` : '<span class="ph">Категорія</span>'}</button><input data-ra="${i}" inputmode="decimal" value="${esc(fmtA(x.a))}" aria-label="Сума"><button class="ib" data-rx="${i}" aria-label="Прибрати">×</button>${x.it ? `<div class="it">${esc(x.it)}</div>` : ''}${rcPick === i ? `<div style="grid-column:1/-1">${pickerHtml()}</div>` : ''}</div>`).join('')}
@@ -803,8 +807,8 @@ document.addEventListener('click', async ev => {
     if (bt && bt.id === 'lpDel') { const x = all().find(z => z.id === id); if (x) { await delTx(x); toast('Запис видалено', 'Повернути', () => { const y = { ...x }; delete y.h; saveTx(y); }); } return; }
     if (ev.target.closest('.tx')) return;
   }
-  const img = ev.target.closest('[data-lb]'); if (img) { $('lbi').src = '/_blob/' + encodeURIComponent(img.dataset.lb); $('lb').hidden = false; return; }
-  if (ev.target.closest('#lb')) { $('lb').hidden = true; return; }
+  if (ev.target.closest('#lb')) { $('lb').close(); return; }
+  const img = ev.target.closest('[data-lb],[data-lbu]'); if (img) { $('lbi').src = img.dataset.lbu || '/_blob/' + encodeURIComponent(img.dataset.lb); if (!$('lb').open) $('lb').showModal(); return; }
   if (S.whoOpen && !ev.target.closest('#whoM,#whoB')) { S.whoOpen = false; rHeader(); }
   const b = ev.target.closest('button'); if (!b || b.closest('form[method=dialog]')) return;
   const D = b.dataset, inSheet = !!b.closest('#sheet');
@@ -932,7 +936,7 @@ sheet.addEventListener('close', () => {
   if (form && form.kind === 'accs' && accsSaved) ACCS = JSON.parse(accsSaved);
   rc = null; form = null; ed = null; rcPick = -1; render(true);
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') $('lb').hidden = true; });
+
 
 /* ---------- boot ---------- */
 async function boot(saved) {

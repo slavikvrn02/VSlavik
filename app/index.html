@@ -814,6 +814,7 @@ async function boot(saved) {
   const lt = setTimeout(() => { if (!loaded) $('view').innerHTML = '<div class="empty"><b>Дані поки не завантажились</b>Перевірте інтернет, сторінка спробує ще раз сама.</div>'; }, 10000);
   [db, user] = await Promise.all([use('db'), use('user')]);
   if (user) { try { me = await user.id(); } catch (e) {} try { if (await user.can('data.write') === false) canWrite = false; } catch (e) {} }
+  if (me && !(saved && saved.who)) { S.who = me; render(true); }
   use('sample').then(s => { sample = s; if (S.tab === 'bud') render(true); });
   use('assets').then(a => { assets = a; if (ed) { readEdit(); drawEdit(); } });
   if (!db) { clearTimeout(lt); $('view').innerHTML = '<div class="empty"><b>Увійдіть у Claude, щоб бачити спільний бюджет</b></div>'; return; }

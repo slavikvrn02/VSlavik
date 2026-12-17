@@ -42,11 +42,11 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
 .whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.sum{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;background:transparent;color:inherit;padding:2px 4px 9px;font-size:14px;flex-wrap:wrap;row-gap:2px}
-.sum span{opacity:.75;margin-right:3px;font-size:13px}.sum>span{opacity:1;white-space:nowrap}
+.sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 4px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:rgba(255,255,255,.25)}
+.sum span{opacity:.75;font-size:13px}.sum>button{white-space:nowrap}
 .sum b{font:600 14.5px Outfit,sans-serif;white-space:nowrap}
-.sum i{font-style:normal;opacity:.8}
-.sum i.w{opacity:1;color:light-dark(#8a1f00,#ffb27a);font-weight:600}
+.sum #limT{opacity:.8}
+.sum #limT.w{opacity:1;color:light-dark(#8a1f00,#ffb27a);font-weight:600}
 .lim{padding:0 4px 12px}
 .lim .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px;padding:5px 0}
 .lim .t{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
@@ -119,6 +119,7 @@ button.dh:hover{background:var(--card)}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
 .kp small{font-size:13px;color:var(--mut)}
+.ymb{margin-top:12px;padding:12px}.ymc{width:100%;height:auto;display:block;margin-top:6px}.ymb .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.ymb .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .ym{background:var(--card);border-radius:16px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--inc,#1f8a5b)}.ym .be{background:var(--exp)}.ym button.yr{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
 .acct{padding:12px 14px}.acct .ar{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.acct .ar:last-of-type{border:0}.acct .ar small{color:var(--mut);font-size:13px}.acct .chips{margin-top:6px}.acct p{margin:0}
 .kp.yt{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -264,7 +265,7 @@ claude-share{display:contents}
     <button class="ib" id="nextM" aria-label="Наступний період"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="whb" id="whoB" aria-haspopup="true" aria-expanded="false" aria-label="Чиї записи"></button>
    </div>
-   <button class="sum" id="sum" aria-expanded="false" aria-controls="lim"></button>
+   <div class="sum" id="sum"></div>
    <div class="lim" id="lim" hidden></div>
   </div>
   <div class="whm" id="whoM" hidden role="menu"></div>
@@ -410,9 +411,7 @@ function rHeader() {
   const l = inPer(mine(), S.month, allMode() ? 'a' : yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(inPer(mine(), S.month, 'm'), S.month), bad = L.filter(x => x.st !== 'ok').length;
   $('sum').hidden = !per || S.tab === 'acc';
-  $('sum').innerHTML = `<span><span>Дохід</span><b>${num(inc)}</b></span><span><span>Витрати</span><b>${num(ex)}</b></span><span><span>Разом</span><b>${num(inc - ex)}</b></span><i class="${bad && !S.limOpen ? 'w' : ''}">${S.limOpen ? '▴' : bad ? `⚠ ${bad} ▾` : '▾'}</i>`;
-  $('sum').setAttribute('aria-expanded', S.limOpen);
-  $('sum').setAttribute('aria-label', `Дохід ${num(inc)}, витрати ${num(ex)}. ${S.limOpen ? 'Сховати ліміти' : 'Показати ліміти' + (bad ? `, під загрозою: ${bad}` : '')}`);
+  $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b>${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b>${num(ex)}</b></button><button data-go="net" aria-label="Разом ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Разом</span><b>${num(inc - ex)}</b></button><button id="limT" class="${bad && !S.limOpen ? 'w' : ''}" aria-expanded="${S.limOpen}" aria-controls="lim" aria-label="${S.limOpen ? 'Сховати ліміти' : 'Показати ліміти' + (bad ? `, під загрозою: ${bad}` : '')}">${S.limOpen ? '▴' : bad ? `⚠ ${bad} ▾` : '▾'}</button>`;
   $('lim').hidden = !S.limOpen || !per;
   if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<div class="l"><span>${esc(icon(x.c))} ${esc(subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)}</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></div>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
 }
@@ -570,7 +569,10 @@ function rAcc() {
     const y = S.month.slice(0, 4), yl = inPer(mine(), S.month, 'y'), rows = [];
     for (let i = 1; i <= 12; i++) { const k = y + '-' + pad(i); if (k > curM()) break; const ml = yl.filter(x => x.d.startsWith(k)); rows.push([k, i, tot(ml, 'i'), tot(ml, 'e')]); }
     const mx = Math.max(1, ...rows.map(r => Math.max(r[2], r[3]))), ti = rows.reduce((s, r) => s + r[2], 0), te = rows.reduce((s, r) => s + r[3], 0);
-    let h = `<p class="muted" style="margin:10px 0 0">Доходи й витрати за кожен місяць ${y} року. Натисніть на місяць, щоб відкрити його записи.</p><div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
+    const W = 340, H = 150, gw = W / Math.max(rows.length, 1), bw = Math.min(14, gw * .34), sc = v => v / mx * (H - 24);
+    const over = rows.filter(r => r[3] > r[2]).length;
+    let svg = `<svg viewBox="0 0 ${W} ${H + 16}" class="ymc" role="img" aria-label="Доходи й витрати по місяцях ${y}">` + rows.map(([k, i, inc, e], j) => { const x = j * gw + gw / 2; return `<a href="#" data-month="${k}"><rect x="${x - gw / 2}" y="0" width="${gw}" height="${H + 16}" fill="transparent"/><rect x="${x - bw - 1}" y="${H - sc(inc)}" width="${bw}" height="${Math.max(sc(inc), inc ? 1.5 : 0)}" rx="2" fill="var(--inc)"/><rect x="${x + 1}" y="${H - sc(e)}" width="${bw}" height="${Math.max(sc(e), e ? 1.5 : 0)}" rx="2" fill="var(--exp)"/><text x="${x}" y="${H + 13}" text-anchor="middle" font-size="10" fill="${e > inc ? 'var(--exp)' : 'var(--inc)'}">${MON[i - 1].slice(0, 3)}</text></a>`; }).join('') + `<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/></svg>`;
+    let h = `<div class="box ymb"><div class="lg"><span><i style="background:var(--inc)"></i>Доходи</span><span><i style="background:var(--exp)"></i>Витрати</span></div>${svg}<p class="muted" style="margin:6px 0 0">${over ? `Витрати більші за доходи в ${over} з ${rows.length} міс. (назви місяців помаранчеві)` : 'У кожному місяці доходи не менші за витрати'}. Натисніть на стовпчики або рядок місяця, щоб відкрити його записи.</p></div><div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
     h += rows.slice().reverse().map(([k, i, inc, e]) => `<button class="yr" data-month="${k}"><b>${MON[i - 1].slice(0, 3)}</b><span class="inc">${num(inc, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(e, 1).replace(/ /g, '\u2009')}</span><span class="${inc - e < 0 ? 'neg' : 'pos'}">${num(inc - e, 1).replace(/ /g, '\u2009')}</span><div class="yb"><i class="bi" style="width:${inc / mx * 100}%"></i><i class="be" style="width:${e / mx * 100}%"></i></div></button>`).join('');
     h += `<div class="yr yt"><b>${y}</b><span class="inc">${num(ti, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(te, 1).replace(/ /g, '\u2009')}</span><span class="${ti - te < 0 ? 'neg' : 'pos'}">${num(ti - te, 1).replace(/ /g, '\u2009')}</span></div></div>`;
     if (!rows.length) h = '<div class="empty"><b>За цей рік записів немає</b></div>';
@@ -859,7 +861,7 @@ document.addEventListener('click', async ev => {
   if (ev.target.closest('#lb')) { $('lb').close(); return; }
   const img = ev.target.closest('[data-lb],[data-lbu]'); if (img) { $('lbi').src = img.dataset.lbu || '/_blob/' + encodeURIComponent(img.dataset.lb); if (!$('lb').open) $('lb').showModal(); return; }
   if (S.whoOpen && !ev.target.closest('#whoM,#whoB')) { S.whoOpen = false; rHeader(); }
-  const b = ev.target.closest('button'); if (!b || b.closest('form[method=dialog]')) return;
+  const b = ev.target.closest('button, a[data-month]'); if (!b || b.closest('form[method=dialog]')) return; if (b.tagName.toLowerCase() === 'a') ev.preventDefault();
   const D = b.dataset, inSheet = !!b.closest('#sheet');
   if (!inSheet) {
     if (b.id === 'back') { goBack(); return; }
@@ -867,7 +869,10 @@ document.addEventListener('click', async ev => {
     if (b.closest('#tabs')) { NAV.length = 0; S.searching = false; S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
     if (D.w) { S.who = D.w; S.whoOpen = false; rememberWho(); render(true); return; }
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
-    if (b.id === 'sum') { S.limOpen = !S.limOpen; rHeader(); return; }
+    if (b.id === 'limT') { S.limOpen = !S.limOpen; rHeader(); return; }
+    if (D.go) { const pm = pmode(); push(); S.limOpen = false; S.drill = ''; S.drillSub = ''; S.acc = ''; S.searching = false;
+      if (D.go === 'net') { S.tab = 'acc'; S.accPer = 'ym'; } else { S.tab = 'st'; S.st = D.go; S.per = pm; }
+      $('main').scrollTop = 0; render(true); return; }
     if (D.go) { NAV.length = 0; S.drill = ''; S.drillSub = ''; S.acc = ''; S.tab = D.go; S.limOpen = false; render(true); return; }
     if (D.sub) { NAV.length = 0; if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else if (S.tab === 'acc') { S.accPer = D.sub; rememberPref('accPer', D.sub); } else { S.sub = D.sub; S.searching = false; } render(true); return; }
     if (b.id === 'srch') { if (!S.searching) push(); S.searching = !S.searching; S.q = ''; S.focusQ = S.searching; render(true); return; }

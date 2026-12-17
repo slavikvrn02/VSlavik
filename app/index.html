@@ -191,6 +191,7 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .ed .f.inl>.l{min-width:64px}
 .ed .chips button{height:38px}
 .ed .nr{display:flex;gap:8px;align-items:center}
+.ed .nr input{flex:1;min-width:0}.ed .nr b{flex:none}
 .ed .nr .addph{width:44px;height:44px;flex:none;border-radius:12px;font-size:0;gap:0}
 .ed .phs:not(:empty){margin-top:6px}
 .ed .phs .p,.ed .phs .p img{width:56px;height:56px}
@@ -388,7 +389,7 @@ function setView(h) { const a = document.activeElement, keepQ = a && a.id === 'q
 function txRow(x) {
   const ph = phsOf(x).length, tr = x.t === 'tr';
   const left = tr ? `<b>Переказ</b><span>${esc(accN(x.acc))} → ${esc(accN(x.to))}</span>` : `<b>${esc(icon(x.c))} ${esc(topN(x.c))}</b><span>${esc(subN(x.c))}</span>`;
-  const orig = x.cur && x.cur !== 'PLN' && x.oa ? `<small>${esc(num(x.oa, 1) + ' ' + x.cur)}</small>` : '';
+  const orig = x.cur && x.cur !== 'PLN' && x.oa ? `<small>${esc(num(x.oa, 1) + ' ' + x.cur)}${x.rate ? ' · ' + esc(String(x.rate).replace('.', ',')) : ''}</small>` : '';
   const dot = S.who === 'all' && whoIds().length > 1 ? `<i class="dot" style="background:${esc(whoCol(x.who))}"></i>` : '';
   return `<button class="tx" data-e="${esc(x.id)}"><span class="c">${left}</span><span class="m"><b>${esc(x.n || (tr ? '' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${tr ? '' : esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
 }
@@ -532,8 +533,9 @@ let ed = null, pickOpen = false, pickTop = '', form = null, rc = null, rcPick = 
 function openEdit(x, pre) {
   form = null; rc = null;
   ed = x ? { ...x, phs: phsOf(x).slice() } : { id: null, t: 'e', a: '', d: S.month === curM() ? today() : S.month + '-01', c: '', n: '', m: '', acc: 'card', who: me || 'owner', cur: 'PLN', phs: [], ...(pre || {}) };
+  if (ed.cur && ed.cur !== 'PLN') { ed.rate = ed.rate || (ed.oa ? ed.a / ed.oa : rates[ed.cur]); ed.rateMan = !!x; ed.rateSrc = x ? 'збережений курс запису' : ''; }
   delete ed.ph; pickOpen = !ed.c && !ed.id && ed.t !== 'tr'; pickTop = ed.c ? topOf(ed.c) : '';
-  drawEdit(); if (!sheet.open) sheet.showModal();
+  drawEdit(); if (!sheet.open) sheet.showModal(); fetchRate();
 }
 function drawEdit() {
   const e = ed, tr = e.t === 'tr';
@@ -541,6 +543,7 @@ function drawEdit() {
   $('sb').innerHTML = `<div class="ed"><div class="shh"><h2>${e.id ? 'Запис' : 'Новий запис'}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>
    <div class="seg">${[['e', 'Витрата'], ['i', 'Дохід'], ['tr', 'Переказ']].map(([k, n]) => `<button data-et="${k}" aria-pressed="${e.t === k}">${n}</button>`).join('')}</div>
    <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(fmtA(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a))}" placeholder="0,00"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
+   ${e.cur && e.cur !== 'PLN' ? `<div class="f"><label for="eR">Курс 1 ${esc(e.cur)} у злотих · <span id="eRs" style="opacity:.8"></span></label><div class="nr"><input id="eR" inputmode="decimal" value="${esc(fmtR(e.rate))}"><b id="eRz" style="white-space:nowrap"></b></div></div>` : ''}
    ${tr ? '' : `<div class="f"><span class="l">Категорія</span><button class="pickb" id="pk">${e.c ? `<span style="font-size:20px">${esc(icon(e.c))}</span><span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ' › ' + esc(subN(e.c)) : ''}</span>` : '<span class="ph">Оберіть категорію</span>'}<span class="chev">${pickOpen ? '▴' : '▾'}</span></button>${pickOpen ? pickerHtml() : ''}</div>
    <div class="f"><label for="eN">${e.t === 'i' ? 'Від кого / звідки' : 'Магазин або назва'}</label><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Наприклад, робота' : 'Biedronka, Orlen, Netflix…'}" autocomplete="off"><div id="sugA"></div></div>`}
    <div class="two"><div class="f"><label for="eD">Дата</label><input id="eD" type="date" value="${esc(e.d)}"></div><div class="f"><label for="eW">Чия</label><select id="eW">${whoIds().map(i => `<option value="${esc(i)}"${i === e.who ? ' selected' : ''}>${esc(whoName(i))}</option>`).join('')}</select></div></div>
@@ -548,6 +551,7 @@ function drawEdit() {
    ${tr ? `<div class="f inl"><span class="l">На рахунок</span>${accChips('eto', e.to)}</div>` : ''}
    <div class="f"><label for="eM">Нотатка і фото чеку</label><div class="nr"><input id="eM" value="${esc(e.m)}" placeholder="Що саме, для кого…">${assets ? `<label class="addph" for="phIn" title="Додати фото чеку" aria-label="Додати фото чеку">${I.cam}Фото</label>` : ''}</div><div class="phs">${e.phs.map((p, i) => `<div class="p"><img src="/_blob/${encodeURIComponent(p)}" alt="Фото" data-lb="${esc(p)}"><button data-phx="${i}" aria-label="Прибрати фото">×</button></div>`).join('')}${e.upl ? '<div class="addph"><div class="spin" style="width:22px;height:22px;margin:0;border-width:3px"></div></div>' : ''}</div></div>
    <div class="acts"><button class="btn a" id="eSave">Зберегти</button>${e.id ? `<button class="btn g" id="eDup">Копія</button><button class="btn r" id="eDel">Видалити</button>` : ''}</div></div>`;
+  rateLine();
 }
 function pickerHtml() {
   const cur = rc && rcPick >= 0 ? rc.rows[rcPick].c : ed ? ed.c : '', t = ed && ed.t === 'i' ? 'i' : 'e';
@@ -561,6 +565,7 @@ function readEdit() {
   if (!ed || !$('eA')) return;
   ed.a = $('eA').value; ed.cur = $('eCur').value; ed.d = $('eD').value; ed.who = $('eW').value; ed.m = $('eM').value;
   if ($('eN')) ed.n = $('eN').value;
+  if ($('eR')) ed.rate = pf($('eR').value);
 }
 function sugHtml() {
   const v = ($('eN') ? $('eN').value : '').trim().toLowerCase(); if (!v) return '';
@@ -569,12 +574,41 @@ function sugHtml() {
   const L = a.concat(b).filter(r => r.n.toLowerCase() !== v).slice(0, 6);
   return L.length ? `<div class="sug">${L.map(r => `<button data-sg="${esc(r.n.toLowerCase())}"><b>${esc(r.n)}</b><span>${esc(icon(r.c) + ' ' + (subN(r.c) || topN(r.c)))} · ${r.cnt}×</span></button>`).join('')}</div>` : '';
 }
+const rateCache = {};
+const fmtR = v => v > 0 ? (+v).toFixed(4).replace('.', ',') : '';
+async function nbpRate(cur, d) {
+  const end = !d || d > today() ? today() : d, k = cur + end; if (rateCache[k]) return rateCache[k];
+  const st = ds(new Date(+end.slice(0, 4), +end.slice(5, 7) - 1, +end.slice(8) - 8));
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://api.nbp.pl/api/exchangerates/rates/a/${cur.toLowerCase()}/${st}/${end}/?format=json`, { signal: ctl.signal }); clearTimeout(tm);
+    if (r.ok) { const j = await r.json(), l = j.rates[j.rates.length - 1]; if (l && l.mid > 0) return rateCache[k] = { r: l.mid, src: 'НБП, ' + l.effectiveDate.slice(8) + '.' + l.effectiveDate.slice(5, 7) }; }
+  } catch (e) {}
+  if (sample) {
+    try {
+      const j = await sample.json(`Find the official National Bank of Poland (NBP) table A average exchange rate of 1 ${cur} in PLN for ${end} (if that day has no table, the latest working day before it). Reply only with JSON {"rate": number, "date": "YYYY-MM-DD"}.`, { webSearch: true, modelTier: 'quick' });
+      const v = pf(j && j.rate), dt = String(j && j.date || end);
+      if (v > 0) return rateCache[k] = { r: v, src: 'НБП, ' + dt.slice(8, 10) + '.' + dt.slice(5, 7) };
+    } catch (e) {}
+  }
+  return null;
+}
+function rateLine() { const e = ed; if (!e || !$('eRz')) return; const v = pf($('eA').value) || 0, r = pf($('eR').value) || 0; $('eRz').textContent = r > 0 ? '= ' + zl(v * r, 1) : ''; $('eRs').textContent = e.rateSrc || ''; }
+function fetchRate() {
+  const e = ed; if (!e || e.cur === 'PLN' || e.rateMan) return;
+  const want = e.cur + e.d; e.rateSrc = 'шукаю курс на цей день…'; rateLine();
+  nbpRate(e.cur, e.d).then(res => {
+    if (ed !== e || e.cur + e.d !== want || e.rateMan) return;
+    if (res) { e.rate = res.r; e.rateSrc = res.src; rates[e.cur] = res.r; } else { e.rate = e.rate || rates[e.cur]; e.rateSrc = 'не вдалося отримати курс, перевірте вручну'; }
+    if ($('eR')) $('eR').value = fmtR(e.rate); rateLine();
+  });
+}
 const toPLN = (v, cur) => cur === 'PLN' ? v : Math.round(v * (rates[cur] || 1) * 100) / 100;
 async function saveTx(x) {
   const id = x.id || uid();
   const d = { who: x.who || me || 'owner', t: x.t, a: Math.round(x.a * 100) / 100, c: x.t === 'tr' ? '' : x.c, d: x.d, n: x.n || '', m: x.m || '', acc: x.acc || 'card', ts: x.ts || Date.now(), by: me || '' };
   if (x.t === 'tr') d.to = x.to;
-  if (x.cur && x.cur !== 'PLN') { d.cur = x.cur; d.oa = x.oa; }
+  if (x.cur && x.cur !== 'PLN') { d.cur = x.cur; d.oa = x.oa; d.rate = x.rate || (x.oa ? Math.round(x.a / x.oa * 10000) / 10000 : undefined); if (!d.rate) delete d.rate; }
   const ph = (x.phs || []).filter(Boolean); if (ph.length) d.phs = ph;
   txDocs.set(id, d); cache = null; merchCache = null; render(true);
   if (db) { try { await db.doc('tx/' + id).set(d); } catch (e) { onErr(e); } }
@@ -734,8 +768,8 @@ document.addEventListener('click', async ev => {
       if (ed.t !== 'tr' && !ed.c) { pickOpen = true; drawEdit(); toast('Оберіть категорію'); return; }
       if (ed.t === 'tr' && (!ed.to || ed.to === ed.acc)) { toast('Оберіть інший рахунок'); return; }
       if (ed.upl) { toast('Зачекайте, фото ще завантажується'); return; }
-      const x = { ...ed, a: toPLN(v, ed.cur), oa: ed.cur !== 'PLN' ? v : undefined, n: (ed.n || '').trim(), m: (ed.m || '').trim(), d: ed.d || today() };
-      delete x.h; delete x.autoC; delete x.upl; sheet.close(); await saveTx(x); return;
+      const fx = ed.cur !== 'PLN' && ed.rate > 0, x = { ...ed, a: fx ? Math.round(v * ed.rate * 100) / 100 : toPLN(v, ed.cur), rate: fx ? Math.round(ed.rate * 10000) / 10000 : undefined, oa: ed.cur !== 'PLN' ? v : undefined, n: (ed.n || '').trim(), m: (ed.m || '').trim(), d: ed.d || today() };
+      delete x.h; delete x.autoC; delete x.upl; delete x.rateSrc; delete x.rateMan; sheet.close(); await saveTx(x); return;
     }
     if (b.id === 'eDup') { readEdit(); const x = { ...ed, id: null, ts: 0 }; delete x.h; openEdit(null, x); toast('Копія: змініть що треба і збережіть'); return; }
     if (b.id === 'eDel') { const x = all().find(z => z.id === ed.id) || ed; sheet.close(); await delTx(x); toast('Запис видалено', 'Повернути', () => { const y = { ...x }; delete y.h; saveTx(y); }); return; }
@@ -751,7 +785,8 @@ document.addEventListener('click', async ev => {
       readRc(); const rows = rc.rows.map(x => ({ ...x, v: pf(x.a) })).filter(x => x.v > 0);
       if (!rows.length || rows.some(x => !x.c)) { toast('Кожному рядку потрібні сума і категорія'); return; }
       const r = rc, cur = r.cur || 'PLN', d = r.d || today(); sheet.close();
-      for (const x of rows) await saveTx({ t: 'e', a: toPLN(x.v, cur), cur, oa: cur !== 'PLN' ? x.v : undefined, c: x.c, n: r.store.trim(), m: x.it, d, acc: r.acc, who: r.who, phs: r.ph ? [r.ph] : [] });
+      let rate = rates[cur]; if (cur !== 'PLN') { toast('Шукаю курс ' + cur + ' на ' + d.slice(8) + '.' + d.slice(5, 7) + '…'); const rr = await nbpRate(cur, d); if (rr) rate = rr.r; }
+      for (const x of rows) await saveTx({ t: 'e', a: cur === 'PLN' ? x.v : Math.round(x.v * rate * 100) / 100, cur, oa: cur !== 'PLN' ? x.v : undefined, rate: cur !== 'PLN' ? rate : undefined, c: x.c, n: r.store.trim(), m: x.it, d, acc: r.acc, who: r.who, phs: r.ph ? [r.ph] : [] });
       S.tab = 'rec'; S.sub = 'day'; S.searching = false; S.month = d.slice(0, 7); render(true);
       toast(`Чек збережено: ${rows.length} ${rows.length === 1 ? 'запис' : 'записи'} за ${d.slice(8)}.${d.slice(5, 7)}`); return;
     }
@@ -787,10 +822,17 @@ document.addEventListener('input', ev => {
     if (r && (ed.autoC || !ed.c) && typeOf(r.c) === (ed.t === 'i' ? 'i' : 'e')) { readEdit(); ed.c = r.c; ed.autoC = true; pickOpen = false; const pos = t.selectionStart; drawEdit(); $('eN').focus(); $('eN').setSelectionRange(pos, pos); }
     $('sugA').innerHTML = sugHtml(); return;
   }
+  if (t.id === 'eR' && ed) { ed.rateMan = true; ed.rate = pf(t.value); ed.rateSrc = 'свій курс'; rateLine(); return; }
+  if (t.id === 'eA' && ed) { rateLine(); return; }
   if (t.dataset && t.dataset.ra !== undefined && rc) { readRc(); $('rSum').textContent = 'Разом: ' + num(rc.rows.reduce((z, x) => z + (pf(x.a) || 0), 0), 1) + ' ' + (rc.cur || 'PLN'); }
 });
 document.addEventListener('focusout', ev => { if (ev.target.id === 'eA' || ev.target.dataset?.ra !== undefined) ev.target.value = fmtA(ev.target.value); if (ev.target.id === 'eN') setTimeout(() => { const s = $('sugA'); if (s && !s.contains(document.activeElement)) s.innerHTML = ''; }, 250); });
 $('qf').addEventListener('submit', ev => { ev.preventDefault(); const t = $('qt').value.trim(); $('qt').value = ''; $('qt').blur(); if (!t) { openEdit(null); return; } quickAdd(t); });
+document.addEventListener('change', ev => {
+  const t = ev.target; if (!ed || rc || (t.id !== 'eCur' && t.id !== 'eD')) return;
+  readEdit(); if (ed.cur === 'PLN') { drawEdit(); return; }
+  ed.rateMan = false; if (t.id === 'eCur') ed.rate = rates[ed.cur]; drawEdit(); fetchRate();
+});
 $('rcpt').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (f) onReceipt(f); });
 $('phIn').addEventListener('change', async ev => {
   const fs = [...(ev.target.files || [])]; ev.target.value = ''; if (!fs.length || !ed || !assets) return;

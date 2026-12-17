@@ -214,6 +214,10 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .ed .phs .p,.ed .phs .p img{width:56px;height:56px}
 .ed .phs .addph{width:56px;height:56px}
 .ed .acts{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:10px -16px -20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.calc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 2px}
+.calc button{height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:600 20px Outfit,sans-serif;padding:0}
+.calc button.eq{background:var(--acc);color:#fff}
+.rc+.calc,.calc.inrc{grid-column:1/-1}
 .rc{display:grid;grid-template-columns:minmax(0,1fr) 100px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .rc .pickb{min-height:46px;font-size:14px;padding:0 10px}
 .rc input{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card);font-size:16px;width:100%;text-align:right}
@@ -303,7 +307,12 @@ const zl = (n, d) => num(n, d) + ' zł';
 const pct = (a, b) => b ? Math.round((a / b - 1) * 100) : null;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const fmtA = v => { const n = pf(v); return v === '' || v == null || isNaN(n) ? '' : n.toFixed(2).replace('.', ','); };
-const pf = v => parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.'));
+function calc(x) {
+  const e = String(x ?? '').replace(/\s/g, '').replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/[+\-*/.]+$/, '');
+  if (!e || !/^[0-9+\-*/().]+$/.test(e)) return NaN;
+  try { const v = Function('"use strict";return (' + e + ')')(); return typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : NaN; } catch (_) { return NaN; }
+}
+const pf = v => { const t = String(v ?? '').replace(/\s/g, ''); return /\d[+\-*/×÷−]/.test(t) ? calc(t) : parseFloat(t.replace(',', '.')); };
 const I = {
   img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',
   back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -916,7 +925,24 @@ document.addEventListener('input', ev => {
   if (t.id === 'eA' && ed) { rateLine(); return; }
   if (t.dataset && t.dataset.ra !== undefined && rc) { readRc(); $('rSum').textContent = 'Разом: ' + num(rc.rows.reduce((z, x) => z + (pf(x.a) || 0), 0), 1) + ' ' + (rc.cur || 'PLN'); }
 });
-document.addEventListener('focusout', ev => { if (ev.target.id === 'eA' || ev.target.dataset?.ra !== undefined) ev.target.value = fmtA(ev.target.value); if (ev.target.id === 'eN') setTimeout(() => { const s = $('sugA'); if (s && !s.contains(document.activeElement)) s.innerHTML = ''; }, 250); });
+/* calculator keys for amount fields */
+const isAmt = el => el && (el.id === 'eA' || el.id === 'eR' || (el.dataset && el.dataset.ra !== undefined));
+let calcFor = null;
+document.addEventListener('focusin', ev => {
+  const t = ev.target; if (!isAmt(t)) return;
+  calcFor = t; let k = $('calc');
+  if (!k) { k = document.createElement('div'); k.id = 'calc'; k.className = 'calc'; k.innerHTML = [['+', '+'], ['−', '-'], ['×', '*'], ['÷', '/'], [',', ','], ['=', '=']].map(([l, v]) => `<button type="button" data-ck="${v}" class="${v === '=' ? 'eq' : ''}" aria-label="${l === '=' ? 'Порахувати' : l}">${l}</button>`).join(''); }
+  const host = t.closest('.rc') || t.closest('.amt') || t.closest('.f'); if (host && k.previousElementSibling !== host) host.after(k);
+});
+['pointerdown', 'mousedown'].forEach(n => document.addEventListener(n, ev => { if (ev.target.closest && ev.target.closest('#calc')) ev.preventDefault(); }, true));
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-ck]'); if (!b || !calcFor) return; ev.stopImmediatePropagation();
+  const t = calcFor, v = b.dataset.ck;
+  if (v === '=') { const r = calc(t.value); if (!isNaN(r)) t.value = t.id === 'eR' ? fmtR(r) : fmtA(r); }
+  else { const st = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? st; t.value = t.value.slice(0, st) + v + t.value.slice(en); try { t.setSelectionRange(st + 1, st + 1); } catch (e) {} }
+  t.focus(); t.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
+document.addEventListener('focusout', ev => { if (isAmt(ev.target)) setTimeout(() => { if (!isAmt(document.activeElement)) { const k = $('calc'); if (k) k.remove(); calcFor = null; } }, 150); if ((ev.target.id === 'eA' || ev.target.dataset?.ra !== undefined) && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('#calc'))) ev.target.value = fmtA(ev.target.value); if (ev.target.id === 'eN') setTimeout(() => { const s = $('sugA'); if (s && !s.contains(document.activeElement)) s.innerHTML = ''; }, 250); });
 $('qf').addEventListener('submit', ev => { ev.preventDefault(); const t = $('qt').value.trim(); $('qt').value = ''; $('qt').blur(); if (!t) { openEdit(null); return; } quickAdd(t); });
 document.addEventListener('change', ev => {
   const t = ev.target; if (!ed || rc || (t.id !== 'eCur' && t.id !== 'eD')) return;

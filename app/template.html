@@ -359,7 +359,7 @@ function all() {
   return cache;
 }
 const mine = () => all().filter(x => S.who === 'all' || x.who === S.who);
-const inPer = (list, k, per) => list.filter(x => x.d.startsWith(per === 'y' ? k.slice(0, 4) : k));
+const inPer = (list, k, per) => per === 'a' ? list.slice() : list.filter(x => x.d.startsWith(per === 'y' ? k.slice(0, 4) : k));
 const tot = (l, t) => l.reduce((s, x) => s + (x.t === t ? x.a : 0), 0);
 function byCat(l, t, top) { const m = {}; l.forEach(x => { if (x.t !== t) return; const k = top ? topOf(x.c) : x.c; m[k] = (m[k] || 0) + x.a; }); return m; }
 const spent = (c, l) => l.reduce((s, x) => s + (x.t === 'e' && (x.c === c || topOf(x.c) === c) ? x.a : 0), 0);
@@ -382,21 +382,22 @@ function limits(l, k) {
 
 /* ---------- header ---------- */
 const yearMode = () => S.tab === 'st' && S.per === 'y';
+const allMode = () => S.tab === 'st' && S.per === 'a';
 const TITLES = { acc: 'Рахунки', more: 'Налаштування' };
 const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching);
 function rHeader() {
   const per = ['rec', 'st', 'bud'].includes(S.tab);
-  $('mLabel').textContent = !per ? TITLES[S.tab] : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
+  $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
   $('todayL').textContent = today().slice(8) + '.' + today().slice(5, 7);
   $('back').hidden = !canBack();
-  ['prevM', 'nextM'].forEach(i => $(i).hidden = !per);
+  ['prevM', 'nextM'].forEach(i => $(i).hidden = !per || allMode());
   const opts = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)]));
   const curN = (opts.find(o => o[0] === S.who) || opts[0])[1];
   $('whoB').innerHTML = `${S.who !== 'all' ? `<i class="dot" style="background:${esc(whoCol(S.who))}"></i>` : ''}<span>${esc(curN)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
   $('whoB').setAttribute('aria-expanded', S.whoOpen);
   $('whoM').hidden = !S.whoOpen;
   if (S.whoOpen) $('whoM').innerHTML = opts.map(([i, n]) => `<button role="menuitemradio" data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `<i class="dot" style="background:${esc(whoCol(i))}"></i>` : '<i class="dot" style="background:conic-gradient(var(--acc) 0 50%,#4c8dff 0)"></i>'}${esc(n)}</button>`).join('');
-  const l = inPer(mine(), S.month, yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
+  const l = inPer(mine(), S.month, allMode() ? 'a' : yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(inPer(mine(), S.month, 'm'), S.month), bad = L.filter(x => x.st !== 'ok').length;
   $('sum').hidden = !per;
   $('sum').innerHTML = `<span><span>Дохід</span><b>${num(inc)}</b></span><span><span>Витрати</span><b>${num(ex)}</b></span><span><span>Разом</span><b>${num(inc - ex)}</b></span><i class="${bad && !S.limOpen ? 'w' : ''}">${S.limOpen ? '▴' : bad ? `⚠ ${bad} ▾` : '▾'}</i>`;
@@ -489,7 +490,7 @@ function donut(entries, total) {
 }
 const catSum = (id, l) => l.reduce((s, x) => s + (x.t === S.st && (x.c === id || topOf(x.c) === id) ? x.a : 0), 0);
 function rSt() {
-  $('subt').innerHTML = subTabs([['m', 'Місяць'], ['y', 'Рік']], S.per);
+  $('subt').innerHTML = subTabs([['m', 'Місяць'], ['y', 'Рік'], ['a', 'Весь час']], S.per);
   const l = inPer(mine(), S.month, S.per);
   let h = `<div class="seg"><button data-stt="e" aria-pressed="${S.st === 'e'}">Витрати ${num(tot(l, 'e'))}</button><button data-stt="i" aria-pressed="${S.st === 'i'}">Дохід ${num(tot(l, 'i'))}</button></div>`;
   if (S.drill) {

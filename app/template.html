@@ -75,6 +75,9 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .dh .w{font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;color:var(--mut)}
 .dh .w.we{background:#4c8dff;color:#fff}
 .dh .s{margin-left:auto;display:flex;gap:16px;font-size:15px;font-weight:600}
+button.dh{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;cursor:pointer}
+button.dh:hover{background:var(--card)}
+.dh .pl{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1;flex:none}
 .inc{color:var(--inc)}.exp{color:var(--exp)}
 .tx{display:grid;grid-template-columns:7.4em minmax(0,1fr) auto;gap:2px 12px;width:100%;border:0;background:none;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .tx:hover{background:var(--soft)}
@@ -397,7 +400,7 @@ function dayBlocks(list) {
   const days = {}; list.forEach(x => (days[x.d] = days[x.d] || []).push(x));
   return Object.keys(days).sort().reverse().map(d => {
     const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)), wd = (dt.getDay() + 6) % 7, L = days[d], i = tot(L, 'i');
-    return `<div class="dh"><span class="d">${+d.slice(8)}</span><span class="w ${wd >= 5 ? 'we' : ''}">${WD[wd]}</span><span class="muted">${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span><span class="s">${i ? `<span class="inc">${num(i, 1)}</span>` : ''}<span class="exp">${num(tot(L, 'e'), 1)}</span></span></div>${L.map(txRow).join('')}`;
+    return `<button class="dh" data-newd="${d}" aria-label="Додати запис на ${+d.slice(8)} ${MONS[+d.slice(5, 7) - 1]}"><span class="d">${+d.slice(8)}</span><span class="w ${wd >= 5 ? 'we' : ''}">${WD[wd]}</span><span class="muted">${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span><span class="s">${i ? `<span class="inc">${num(i, 1)}</span>` : ''}<span class="exp">${num(tot(L, 'e'), 1)}</span></span><span class="pl" aria-hidden="true">+</span></button>${L.map(txRow).join('')}`;
   }).join('');
 }
 const subTabs = (items, cur, extra) => `<div class="subt pad">${items.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}<span class="sp"></span>${extra || ''}</div>`;
@@ -738,6 +741,7 @@ document.addEventListener('click', async ev => {
     if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }
     if (D.stt) { S.st = D.stt; S.drill = ''; render(true); return; }
     if (D.acc !== undefined) { push(); S.acc = D.acc; render(true); return; }
+    if (D.newd) { openEdit(null, { d: D.newd }); return; }
     if (D.e) { const x = all().find(z => z.id === D.e); if (x) openEdit(x); return; }
     if (b.id === 'fab') { openEdit(null); return; }
     if (b.id === 'aiGo') { runAi(S.month); return; }

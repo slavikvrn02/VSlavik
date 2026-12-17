@@ -391,7 +391,13 @@ const limName = c => c === '_total' ? 'Усі витрати за місяць' 
 function limits(k) {
   const isCur = k === curM(), day = isCur ? +today().slice(8) : daysIn(k), lim = limitsFor(k);
   const l = inPer(all(), k, 'm'), ml = S.who === 'all' ? null : inPer(mine(), k, 'm');
-  const one = (c, lv, sp, sm) => { const proj = isCur ? sp / day * daysIn(k) : sp; return { c, l: lv, s: sp, sm, proj, st: sp > lv ? 'over' : proj > lv ? 'warn' : 'ok' }; };
+  /* forecast = spent so far + what usually comes after this day, judged by the last 6 months
+     (rent paid on the 11th adds nothing later; groceries keep coming); with no history, a straight-line pace */
+  const hist = isCur ? [1, 2, 3, 4, 5, 6].map(i => inPer(all(), addM(k, -i), 'm')).filter(z => z.some(x => x.t === 'e')) : [];
+  const after = hist.map(z => z.filter(x => x.t === 'e' && +x.d.slice(8) > day));
+  const med = v => { const q = v.slice().sort((a, b) => a - b), n = q.length; return n % 2 ? q[(n - 1) / 2] : (q[n / 2 - 1] + q[n / 2]) / 2; };
+  const rest = c => hist.length ? med(after.map(z => c === '_total' ? tot(z, 'e') : spent(c, z))) : null; // median: one-off big purchases do not inflate it
+  const one = (c, lv, sp, sm) => { const r = isCur ? rest(c) : 0, proj = isCur ? (r == null ? sp / day * daysIn(k) : sp + r) : sp; return { c, l: lv, s: sp, sm, proj, rest: r, st: sp > lv ? 'over' : proj > lv * 1.02 ? 'warn' : 'ok' }; };
   const out = [];
   if (lim._total > 0) out.push(one('_total', lim._total, tot(l, 'e'), ml ? tot(ml, 'e') : null));
   const ord = c => { const t = topOf(c), i = CATS.findIndex(z => z.id === t), sub = TOP[t] ? TOP[t].s.findIndex(z => z.id === c) : -1; return i * 100 + sub + 1; };
@@ -538,7 +544,7 @@ function rBud() {
   const k = S.month, l = inPer(mine(), k, 'm'), L = limits(k), isCur = k === curM();
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Ліміти: ${MON[+k.slice(5) - 1].toLowerCase()}</h2><button class="btn g s" id="editLim">Змінити</button></div>`;
   h += `<p class="muted" style="margin:-4px 0 8px">${bMonths[k] ? 'Свої ліміти на цей місяць' : 'Загальні ліміти (для всіх місяців)'}. Ліміти спільні: витрачене рахується по вас обох разом${S.who !== 'all' ? `, а «з них ${esc(whoName(S.who))}» показує частку вибраної людини` : ''}. Натисніть на рядок, щоб побачити, з чого складається сума.</p>`;
-  h += L.length ? `<div class="box">${L.map(x => `<button class="lr${x.c === '_total' ? ' tl' : ''}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"`}><div class="h"><span>${esc(limIcon(x.c))} ${esc(limName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">За цим темпом буде ${zl(x.proj)}</span>` : `Лишилось ${zl(x.l - x.s)}`}${x.sm ? ` · з них ${esc(whoName(S.who))}: ${zl(x.sm)}` : ''}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
+  h += L.length ? `<div class="box">${L.map(x => `<button class="lr${x.c === '_total' ? ' tl' : ''}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"`}><div class="h"><span>${esc(limIcon(x.c))} ${esc(limName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">Прогноз до кінця місяця ${zl(x.proj)}</span>${x.rest != null ? ` (зазвичай після ${+today().slice(8)} числа ще ~${zl(x.rest)})` : ''}` : `Лишилось ${zl(x.l - x.s)}${isCur && x.rest >= 1 ? ` · до кінця місяця зазвичай ще ~${zl(x.rest)}` : ''}`}${x.sm ? ` · з них ${esc(whoName(S.who))}: ${zl(x.sm)}` : ''}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
   const ex = tot(l, 'e');
   const pw = {}, lb = inPer(all(), k, 'm'), exb = tot(lb, 'e'); lb.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
   if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><p class="muted" style="margin:-6px 0 8px">Витрати кожного за ${MON[+k.slice(5) - 1].toLowerCase()}. Натисніть, щоб побачити, з чого складається сума.</p><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / exb * 100)}%</b></div><div class="bar"><i style="width:${v / exb * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
@@ -575,6 +581,7 @@ function aiFacts(k) {
     xs.forEach(x => { const n = x.n || catName(x.c); mer[n] = (mer[n] || 0) + x.a; });
     lines.push(`\nДеталі «${topN(c)}»: підкатегорії ${Object.entries(byCat(xs, 'e', false)).sort((a, b) => b[1] - a[1]).map(([s, v]) => catName(s) + ' ' + f(v)).join(', ')}; місця ${Object.entries(mer).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, v]) => n + ' ' + f(v)).join(', ')}; найбільші покупки: ${xs.slice(0, 5).map(x => `${x.d.slice(8)}.${x.d.slice(5, 7)} ${x.n || catName(x.c)}${x.m ? ' (' + x.m.slice(0, 40) + ')' : ''} ${f(x.a)} — ${whoName(x.who)}`).join('; ')}`);
   });
+  if (k === curM()) lines.push(`\nПрогноз до кінця місяця (витрачене + медіана того, що додавалось після ${+today().slice(8)} числа за останні 6 міс.): ${lim.map(x => `${limName(x.c)} ${f(x.proj)} при ліміті ${f(x.l)}`).join('; ')}`);
   const big = E.slice().sort((a, b) => b.a - a.a).slice(0, 6);
   lines.push(`\nНайбільші покупки місяця: ${big.map(x => `${x.d.slice(8)}.${x.d.slice(5, 7)} ${x.n || catName(x.c)} ${f(x.a)} (${catName(x.c)})`).join('; ')}`);
   const wk = [0, 0, 0, 0, 0]; E.forEach(x => wk[Math.min(4, Math.floor((+x.d.slice(8) - 1) / 7))] += x.a);

@@ -561,7 +561,7 @@ function openEdit(x, pre) {
   form = null; rc = null;
   ed = x ? { ...x, phs: phsOf(x).slice() } : { id: null, t: 'e', a: '', d: S.month === curM() ? today() : S.month + '-01', c: '', n: '', m: '', acc: 'card', who: me || 'owner', cur: 'PLN', phs: [], ...(pre || {}) };
   if (ed.cur && ed.cur !== 'PLN') { ed.rate = ed.rate || (ed.oa ? ed.a / ed.oa : rates[ed.cur]); ed.rateMan = !!x; ed.rateSrc = x ? 'збережений курс запису' : ''; }
-  delete ed.ph; pickOpen = !ed.c && !ed.id && ed.t !== 'tr'; pickTop = ed.c ? topOf(ed.c) : '';
+  delete ed.ph; pickOpen = false; pickTop = ed.c ? topOf(ed.c) : '';
   drawEdit(); if (!sheet.open) sheet.showModal(); fetchRate();
 }
 function drawEdit() {
@@ -844,7 +844,7 @@ document.addEventListener('click', async ev => {
   /* entry */
   if (ed) {
     if (D.sg) { const r = merchants()[D.sg]; readEdit(); ed.n = r.n; if (!ed.c || ed.autoC) { ed.c = r.c; ed.autoC = true; pickOpen = false; } if (!ed.id && r.acc) ed.acc = r.acc; drawEdit(); return; }
-    if (D.et) { readEdit(); const was = ed.t; ed.t = D.et; if (was !== D.et) { ed.c = ''; pickTop = ''; pickOpen = D.et !== 'tr'; } if (ed.t === 'tr' && !ed.to) ed.to = (ACCS.find(a => a.id !== ed.acc) || {}).id; drawEdit(); return; }
+    if (D.et) { readEdit(); const was = ed.t; ed.t = D.et; if (was !== D.et) { ed.c = ''; pickTop = ''; pickOpen = false; } if (ed.t === 'tr' && !ed.to) ed.to = (ACCS.find(a => a.id !== ed.acc) || {}).id; drawEdit(); return; }
     if (b.id === 'pk') { readEdit(); pickOpen = !pickOpen; pickTop = ed.c ? topOf(ed.c) : ''; drawEdit(); return; }
     if (D.ea) { readEdit(); ed.acc = D.ea; drawEdit(); return; }
     if (D.eto) { readEdit(); ed.to = D.eto; drawEdit(); return; }

@@ -42,9 +42,9 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
 .whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 4px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:rgba(255,255,255,.25)}
-.sum span{opacity:.75;font-size:13px}.sum>button{white-space:nowrap}
-.sum b{font:600 14.5px Outfit,sans-serif;white-space:nowrap}
+.sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 3px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:rgba(255,255,255,.25)}
+.sum span{opacity:.75;font-size:12.5px}.sum>button{white-space:nowrap}
+.sum b{font:600 14px Outfit,sans-serif;white-space:nowrap;letter-spacing:-.2px}
 .sum #limT{opacity:.8}
 .sum #limT.w{opacity:1;color:light-dark(#8a1f00,#ffb27a);font-weight:600}
 .lim{padding:0 4px 12px}
@@ -79,7 +79,8 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .dh .s:has(.sp){flex-wrap:wrap;justify-content:flex-end;row-gap:2px}
 .dh>.muted{white-space:nowrap}
 .dh .sp{flex-basis:100%;display:flex;justify-content:flex-end;gap:12px;font-size:13px;font-weight:600;white-space:nowrap}
-button.dh{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;cursor:pointer}
+@keyframes flash{0%,30%{background:color-mix(in srgb,var(--acc) 22%,transparent)}100%{background:transparent}}.flash{animation:flash 1.8s ease-out;border-radius:8px}
+button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;cursor:pointer}
 button.dh:hover{background:var(--card)}
 .dh .pl{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1;flex:none}
 .inc{color:var(--inc)}.exp{color:var(--exp)}
@@ -810,6 +811,17 @@ function findMerchant(name) {
   for (const r of ms) { const n = r.n.toLowerCase(); if (words.some(w => n === w || n.startsWith(w) || (w.length >= 4 && n.includes(w)) || w.startsWith(n) && n.length >= 3)) if (!best || r.cnt > best.cnt) best = r; }
   return best;
 }
+/* after saving: open Records on the entry's month and bring its day into view, briefly highlighted */
+function showDay(d) {
+  if (!d) return;
+  NAV.length = 0; S.tab = 'rec'; S.searching = false; S.drill = ''; S.drillSub = ''; S.acc = ''; S.month = d.slice(0, 7);
+  if (S.sub === 'cal') S.day = d; else S.sub = 'day';
+  render(true);
+  let n = 0; const go = () => { const el = S.sub === 'cal' ? document.querySelector(`.cal [data-day="${d}"]`) : document.querySelector(`.dh[data-newd="${d}"]`);
+    if (!el) { if (++n < 8) setTimeout(go, 120); return; }
+    el.scrollIntoView({ block: 'start', behavior: n ? 'smooth' : 'auto' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+  setTimeout(go, 80);
+}
 async function quickAdd(text) {
   const pd = parseDate(text);
   const m = pd.rest.match(/(\d+(?:[.,]\d{1,2})?)/);
@@ -838,7 +850,7 @@ ${catList(t)}
   const x = { t, a: cur === 'PLN' ? a : Math.round(a * rate * 100) / 100, cur, oa: cur !== 'PLN' ? a : undefined, rate: cur !== 'PLN' ? rate : undefined, c, n: name, m: note, d, who: defWho(), acc: known ? known.acc || 'card' : 'card', phs: [] };
   if (!c) { openEdit(null, x); return; }
   const id = await saveTx(x);
-  if (d.slice(0, 7) !== S.month) { S.month = d.slice(0, 7); render(true); }
+  showDay(d);
   toast(`${+d.slice(8)}.${d.slice(5, 7)} · ${x.n || topN(c)} · ${cur !== 'PLN' ? num(a, 1) + ' ' + cur + ' = ' : ''}${zl(x.a, 1)} → ${subN(c) || topN(c)}`, 'Змінити', () => { const y = all().find(z => z.id === id); if (y) openEdit(y); });
 }
 
@@ -967,7 +979,7 @@ document.addEventListener('click', async ev => {
       if (ed.t === 'tr' && (!ed.to || ed.to === ed.acc)) { toast('Оберіть інший рахунок'); return; }
       if (ed.upl) { toast('Зачекайте, фото ще завантажується'); return; }
       const fx = ed.cur !== 'PLN' && ed.rate > 0, x = { ...ed, a: fx ? Math.round(v * ed.rate * 100) / 100 : toPLN(v, ed.cur), rate: fx ? Math.round(ed.rate * 10000) / 10000 : undefined, oa: ed.cur !== 'PLN' ? v : undefined, n: (ed.n || '').trim(), m: (ed.m || '').trim(), d: ed.d || today() };
-      delete x.h; delete x.autoC; delete x.upl; delete x.rateSrc; delete x.rateMan; sheet.close(); await saveTx(x); return;
+      delete x.h; delete x.autoC; delete x.upl; delete x.rateSrc; delete x.rateMan; const old = x.id ? (all().find(z => z.id === x.id) || {}).d : null; sheet.close(); await saveTx(x); if (!x.id || old !== x.d) showDay(x.d); return;
     }
     if (b.id === 'eDup') { readEdit(); const x = { ...ed, id: null, ts: 0 }; delete x.h; openEdit(null, x); toast('Копія: змініть що треба і збережіть'); return; }
     if (b.id === 'eDel') { const x = all().find(z => z.id === ed.id) || ed; sheet.close(); await delTx(x); toast('Запис видалено', 'Повернути', () => { const y = { ...x }; delete y.h; saveTx(y); }); return; }
@@ -985,7 +997,7 @@ document.addEventListener('click', async ev => {
       const r = rc, cur = r.cur || 'PLN', d = r.d || today(); sheet.close();
       let rate = rates[cur]; if (cur !== 'PLN') { toast('Шукаю курс ' + cur + ' на ' + d.slice(8) + '.' + d.slice(5, 7) + '…'); const rr = await nbpRate(cur, d); if (rr) rate = rr.r; }
       for (const x of rows) await saveTx({ t: 'e', a: cur === 'PLN' ? x.v : Math.round(x.v * rate * 100) / 100, cur, oa: cur !== 'PLN' ? x.v : undefined, rate: cur !== 'PLN' ? rate : undefined, c: x.c, n: r.store.trim(), m: x.it, d, acc: r.acc, who: r.who, phs: r.ph ? [r.ph] : [] });
-      S.tab = 'rec'; S.sub = 'day'; S.searching = false; S.month = d.slice(0, 7); render(true);
+      showDay(d);
       toast(`Чек збережено: ${rows.length} ${rows.length === 1 ? 'запис' : 'записи'} за ${d.slice(8)}.${d.slice(5, 7)}`); return;
     }
     return;

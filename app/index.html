@@ -70,8 +70,8 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .rb svg{width:22px;height:22px}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.dh{display:flex;align-items:center;gap:10px;padding:16px 0 6px;border-bottom:1px solid var(--line)}
-.dh .d{font:700 24px Outfit,sans-serif}
+.dh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.dh .d{font:700 21px Outfit,sans-serif}
 .dh .w{font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;color:var(--mut)}
 .dh .w.we{background:#4c8dff;color:#fff}
 .dh .s{margin-left:auto;display:flex;gap:16px;font-size:15.75px;font-weight:600}
@@ -80,14 +80,19 @@ header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area
 .dh>.muted{white-space:nowrap}
 .dh .sp{flex-basis:100%;display:flex;justify-content:flex-end;gap:12px;font-size:13px;font-weight:600;white-space:nowrap}
 @keyframes flash{0%,30%{background:color-mix(in srgb,var(--acc) 22%,transparent)}100%{background:transparent}}.flash{animation:flash 1.8s ease-out;border-radius:8px}
-button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;cursor:pointer}
-button.dh:hover{background:var(--card)}
+button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:light-dark(#dff1fb,#173a57);text-align:left;color:inherit;cursor:pointer}
+button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
+.dg:has(.dh.flash){box-shadow:0 0 0 2px var(--acc)}
 .dh .pl{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1;flex:none}
 .inc{color:var(--inc)}.exp{color:var(--exp)}
-.tx{display:grid;grid-template-columns:7.4em minmax(0,1fr) auto;gap:2px 12px;width:100%;border:0;background:none;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.dg{background:var(--card);border-radius:14px;margin:12px 0 0;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.dg .dl{padding:0 12px}
+.tx{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:1px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;color:inherit}
+.dl .tx:last-child{border-bottom:0}
+.tx .ic{font-size:16px;text-align:center;line-height:1}
 .tx:hover{background:var(--soft)}
 .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
-.tx.sel{background:light-dark(#ffe6d2,#3a2a1c);border-radius:8px;box-shadow:0 0 0 8px light-dark(#ffe6d2,#3a2a1c);border-bottom-color:transparent;position:relative;z-index:1}
+.tx.sel{background:light-dark(#ffe6d2,#3a2a1c);border-radius:8px;box-shadow:0 0 0 6px light-dark(#ffe6d2,#3a2a1c);border-bottom-color:transparent;position:relative;z-index:1}
 .lpm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.28);width:min(92vw,360px)}
 .lpm button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:12px;font-weight:600;background:var(--card);color:var(--ink)}
 .lpm button svg{width:20px;height:20px}
@@ -96,11 +101,11 @@ button.dh:hover{background:var(--card)}
 .tx .c b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .c span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .m{line-height:1.25;overflow:hidden}
-.tx .m b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tx .m b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .tx .m b em{font-style:normal;font-weight:400;color:var(--mut);margin-left:6px}
-.tx .m span{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.tx .m span{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .tx .m svg{width:15px;height:15px;flex:none}
-.tx .a{font:600 14px Outfit,sans-serif;white-space:nowrap;text-align:right}
+.tx .a{font:600 13.5px Outfit,sans-serif;white-space:nowrap;text-align:right}
 .tx .a small{display:block;font:400 12px Inter,sans-serif;color:var(--mut)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);margin-top:10px;background:var(--card)}
 .cal .h{font-size:12px;text-align:center;padding:6px 0;color:var(--mut);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -451,7 +456,8 @@ function txRow(x) {
   const left = tr ? `<b>Переказ</b><span>${esc(accN(x.acc))} → ${esc(accN(x.to))}</span>` : `<b>${esc(icon(x.c))} ${esc(topN(x.c))}</b><span>${esc(subN(x.c))}</span>`;
   const orig = x.cur && x.cur !== 'PLN' && x.oa ? `<small>${esc(num(x.oa, 1) + ' ' + x.cur)}${x.rate ? ' · ' + esc(String(x.rate).replace('.', ',')) : ''}</small>` : '';
   const dot = S.who === 'all' && whoIds().length > 1 ? `<i class="dot" style="background:${esc(whoCol(x.who))}"></i>` : '';
-  return `<button class="tx" data-e="${esc(x.id)}"><span class="c">${left}</span><span class="m"><b>${esc(x.n || (tr ? '' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${tr ? '' : esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
+  const sub = tr ? `${esc(accN(x.acc))} → ${esc(accN(x.to))}` : esc(subN(x.c) || topN(x.c));
+  return `<button class="tx" data-e="${esc(x.id)}"><span class="ic">${tr ? '⇄' : esc(icon(x.c))}</span><span class="m"><b>${esc(x.n || (tr ? 'Переказ' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${sub}${tr ? '' : ' · ' + esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
 }
 function split(L) {
   if (S.who !== 'all' || whoIds().length < 2) return '';
@@ -462,7 +468,7 @@ function dayBlocks(list) {
   const days = {}; list.forEach(x => (days[x.d] = days[x.d] || []).push(x));
   return Object.keys(days).sort().reverse().map(d => {
     const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)), wd = (dt.getDay() + 6) % 7, L = days[d], i = tot(L, 'i');
-    return `<button class="dh" data-newd="${d}" aria-label="Додати запис на ${+d.slice(8)} ${MONS[+d.slice(5, 7) - 1]}"><span class="d">${+d.slice(8)}</span><span class="w ${wd >= 5 ? 'we' : ''}">${WD[wd]}</span><span class="muted">${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span><span class="s">${i ? `<span class="inc">${num(i, 1)}</span>` : ''}<span class="exp">${num(tot(L, 'e'), 1)}</span>${split(L)}</span></button>${L.map(txRow).join('')}`;
+    return `<section class="dg"><button class="dh" data-newd="${d}" aria-label="Додати запис на ${+d.slice(8)} ${MONS[+d.slice(5, 7) - 1]}"><span class="d">${+d.slice(8)}</span><span class="w ${wd >= 5 ? 'we' : ''}">${WD[wd]}</span><span class="muted">${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span><span class="s">${i ? `<span class="inc">${num(i, 1)}</span>` : ''}<span class="exp">${num(tot(L, 'e'), 1)}</span>${split(L)}</span></button><div class="dl">${L.map(txRow).join('')}</div></section>`;
   }).join('');
 }
 const subTabs = (items, cur, extra) => `<div class="subt pad">${items.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}<span class="sp"></span>${extra || ''}</div>`;

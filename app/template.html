@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--hd:linear-gradient(180deg,#26241f 0%,#15140f 100%);--hdink:#efe6d2;--hdt:#e9cf9a;--hdg:rgba(255,255,255,.07);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}}
 :root[data-theme=dark]{--hd:linear-gradient(180deg,#26241f 0%,#15140f 100%);--hdink:#efe6d2;--hdt:#e9cf9a;--hdg:rgba(255,255,255,.07);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
 h2{font-family:Outfit,Inter,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
 h3{font-size:16px;font-weight:600;margin:20px 0 6px}
@@ -29,7 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
-.app{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:var(--vt,0px);height:100%;height:var(--vh,100dvh);max-width:100vw;overflow:hidden}
+.app{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);max-width:100vw;overflow:hidden}
 .pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (max-width:413px){.sum{flex-wrap:nowrap;gap:6px}.sum>button:not(#limT){flex-direction:column;align-items:center;gap:0;line-height:1.2;padding:2px 4px}.sum span{font-size:11px!important}}
@@ -195,7 +195,7 @@ button.cr:hover{background:var(--soft)}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:400}
 .menu .who{display:flex;align-items:center;gap:10px;font-weight:500}
 .menu button span{color:var(--mut);font-size:14px;font-weight:400;display:inline-flex;align-items:center;gap:4px}
-dialog{border:0;padding:0;border-radius:16px 16px 0 0;width:100%;max-width:620px;margin:auto auto var(--vb,0px);max-height:calc(var(--vh,100dvh) * .94);background:var(--bg);color:var(--ink)}
+dialog{overflow-y:auto;overscroll-behavior:contain;border:0;padding:0;border-radius:16px 16px 0 0;width:100%;max-width:620px;margin:auto auto var(--vb,0px);max-height:calc(var(--vh,100%) * .94);background:var(--bg);color:var(--ink)}
 @media(min-width:700px){dialog{border-radius:16px;margin:auto}}
 dialog::backdrop{background:rgba(3,10,9,.6)}
 .sh{padding:14px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
@@ -272,7 +272,7 @@ dialog.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-heigh
 dialog.lb[open]{display:grid;place-items:center}
 dialog.lb::backdrop{background:rgba(0,0,0,.6)}
 .lb .lx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
-.lb img{max-width:100%;max-height:calc(100vh - 32px);border-radius:8px;object-fit:contain}
+.lb img{max-width:100%;max-height:calc(var(--vh,100%) - 32px);border-radius:8px;object-fit:contain}
 .prev{cursor:zoom-in}
 .ce{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;gap:6px;align-items:center;margin:6px 0}
 .ce input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;width:100%}
@@ -362,8 +362,24 @@ claude-share{display:contents}
     const vis = Math.round(r.height), top = Math.max(0, Math.round(r.top - b.top));
     if (e.isIntersecting && vis > 240 && b.height - vis > 6) { R.setProperty('--vh', vis + 'px'); R.setProperty('--vt', top + 'px'); R.setProperty('--vb', Math.max(0, Math.round(b.height - vis - top)) + 'px'); } else clear(); },
     { threshold: Array.from({ length: 201 }, (_, i) => i / 200) });
-  const go = () => { document.body.appendChild(pr); io.observe(pr); };
-  if (document.body) go(); else addEventListener('DOMContentLoaded', go); }
+  /* re-measure: the page around the frame can move (its own scroll), and some browsers do not report that by themselves */
+  let rt = 0; const again = () => { clearTimeout(rt); rt = setTimeout(() => { io.unobserve(pr); io.observe(pr); }, 60); };
+  const go = () => { document.body.appendChild(pr); io.observe(pr); ['touchend', 'resize', 'orientationchange', 'focusin', 'focusout'].forEach(n => addEventListener(n, again, { passive: true })); addEventListener('scroll', again, { passive: true, capture: true }); setInterval(() => { if (!document.hidden) again(); }, 1000); };
+  if (document.body) go(); else addEventListener('DOMContentLoaded', go);
+  /* keep finger drags inside the app: only a list that can still scroll that way moves; nothing passes the drag on to the page around the frame */
+  let tx = 0, ty = 0;
+  addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (e.touches.length > 1) return;
+    const t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty, vert = Math.abs(dy) >= Math.abs(dx);
+    for (let el = e.target; el && el.nodeType === 1 && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (vert && /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) { if ((dy > 0 && el.scrollTop <= 0) || (dy < 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1)) e.preventDefault(); return; }
+      if (!vert && /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) return;
+      if (el.tagName === 'INPUT' && el.type === 'range') return;
+    }
+    e.preventDefault();
+  }, { passive: false }); }
 {
 const DEF_CATS = /*CATS*/;
 const PAL = ['#ff7a1a','#ffa23a','#f5cd2f','#a6d44c','#3fbf8a','#2bb3c0','#4c8dff','#8a6cff','#d45bd1','#ff5f8f','#c28a5a','#8fa3a0','#e86a3a','#5fc4e8','#b0e05a','#ff8fb8','#9b8cff','#e0b84a','#4fd1b0','#d97a7a'];

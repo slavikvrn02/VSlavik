@@ -323,6 +323,13 @@ claude-share{display:contents}
 .ed .tiles button{font-weight:400;background:transparent}.ed .tiles button[aria-pressed=true]{background:transparent;border-color:var(--ink)}
 .ed .f.inl>.l{font-weight:400}
 .ed .acts .btn{font-weight:500;letter-spacing:.1px}
+.ed .rw{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ed .rw:first-of-type{border-top:1px solid var(--line)}
+.ed .rw>.l{font-size:13px;color:var(--mut)}
+.ed .rw .chips{display:flex;flex-wrap:nowrap;gap:6px}
+.ed .rw .chips>button,.ed .rw .chips>.dch{flex:1 1 0;min-width:0;justify-content:center;height:38px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed .rw .dch>button{width:100%;height:100%;justify-content:center}
+.ed .rw .chips>.dch{padding:0;border:0}
 </style>
 </head>
 <body>
@@ -753,10 +760,10 @@ function drawEdit() {
    ${e.cur && e.cur !== 'PLN' ? `<div class="f"><label for="eR">Курс 1 ${esc(e.cur)} у злотих <span id="eRs" style="opacity:.8"></span></label><div class="nr"><input id="eR" inputmode="decimal" value="${esc(fmtR(e.rate))}"><b id="eRz" style="white-space:nowrap"></b></div></div>` : ''}
    ${tr ? '' : `<div class="f"><button class="pickb" id="pk" aria-expanded="${pickOpen}">${e.c ? `${ico(e.c)}<span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ` <span class="muted">${esc(subN(e.c))}</span>` : ''}</span>` : '<span class="ph">Категорія</span>'}${I.chev}</button>${pickOpen ? pickerHtml() : ''}</div>
    <div class="f"><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Звідки' : 'Магазин'}" aria-label="${e.t === 'i' ? 'Звідки' : 'Магазин'}" autocomplete="off"><div id="sugA"></div></div>`}
-   <div class="f"><div class="chips">${(() => { const t0 = today(), t1 = ds(new Date(Date.now() - 864e5)), oth = e.d !== t0 && e.d !== t1; return `<button data-edd="${t0}" aria-pressed="${e.d === t0}">Сьогодні</button><button data-edd="${t1}" aria-pressed="${e.d === t1}">Вчора</button><label class="btn-chip dch"><button type="button" tabindex="-1" aria-pressed="${oth}">${oth ? +e.d.slice(8) + ' ' + MONG[+e.d.slice(5, 7) - 1] + (e.d.slice(0, 4) !== t0.slice(0, 4) ? ' ' + e.d.slice(0, 4) : '') : 'Інша дата'}</button><input id="eD" type="date" value="${esc(e.d)}" aria-label="Дата"></label>`; })()}</div></div>
-   ${whoIds().length > 1 ? `<div class="f"><div class="chips">${whoIds().map(i => `<button data-ew="${esc(i)}" aria-pressed="${i === e.who}">${av(i)}${esc(whoName(i))}</button>`).join('')}</div></div>` : ''}
-   <div class="f${tr ? ' inl' : ''}">${tr ? '<span class="l">З рахунку</span>' : ''}${accChips('ea', e.acc)}</div>
-   ${tr ? `<div class="f inl"><span class="l">На рахунок</span>${accChips('eto', e.to)}</div>` : ''}
+   <div class="rw"><span class="l">Дата</span><div class="chips">${(() => { const t0 = today(), t1 = ds(new Date(Date.now() - 864e5)), oth = e.d !== t0 && e.d !== t1; return `<button data-edd="${t0}" aria-pressed="${e.d === t0}">Сьогодні</button><button data-edd="${t1}" aria-pressed="${e.d === t1}">Вчора</button><label class="btn-chip dch"><button type="button" tabindex="-1" aria-pressed="${oth}">${oth ? +e.d.slice(8) + ' ' + MONG[+e.d.slice(5, 7) - 1] + (e.d.slice(0, 4) !== t0.slice(0, 4) ? ' ' + e.d.slice(0, 4) : '') : 'Інша дата'}</button><input id="eD" type="date" value="${esc(e.d)}" aria-label="Дата"></label>`; })()}</div></div>
+   <div class="rw"><span class="l">${tr ? 'З рахунку' : 'Рахунок'}</span>${accChips('ea', e.acc)}</div>
+   ${tr ? `<div class="rw"><span class="l">На рахунок</span>${accChips('eto', e.to)}</div>` : ''}
+   ${whoIds().length > 1 ? `<div class="rw"><span class="l">Чия</span><div class="chips">${whoIds().map(i => `<button data-ew="${esc(i)}" aria-pressed="${i === e.who}">${av(i)}${esc(whoName(i))}</button>`).join('')}</div></div>` : ''}
    <div class="f"><div class="nr"><input id="eM" value="${esc(e.m)}" placeholder="Нотатка" aria-label="Нотатка">${assets ? `<label class="addph" for="phIn" title="Додати фото чеку" aria-label="Додати фото чеку">${I.cam}Фото</label>` : ''}</div><div class="phs">${e.phs.map((p, i) => `<div class="p"><img src="/_blob/${encodeURIComponent(p)}" alt="Фото" data-lb="${esc(p)}"><button data-phx="${i}" aria-label="Прибрати фото">×</button></div>`).join('')}${e.upl ? '<div class="addph"><div class="spin" style="width:22px;height:22px;margin:0;border-width:3px"></div></div>' : ''}</div></div>
    <div class="acts"><button class="btn a" id="eSave">Зберегти</button>${e.id ? `<button class="btn g" id="eDup">Копія</button><button class="btn r" id="eDel">Видалити</button>` : ''}</div></div>`;
   rateLine();

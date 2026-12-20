@@ -34,7 +34,9 @@ button{cursor:pointer}
 main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (max-width:413px){.sum{flex-wrap:nowrap;gap:6px}.sum>button:not(#limT){flex-direction:column;align-items:center;gap:0;line-height:1.2;padding:2px 4px}.sum span{font-size:11px!important}}
 @media (max-width:430px){.sum button{padding:3px 2px}.sum b{font-size:13.5px}.sum span{font-size:12px}.lb2{margin-left:2px}}
-@media (max-width:359px){.whb span{display:none}.whb{padding:0 8px}}
+@media (max-width:359px){.tx .m span>span[style*="opacity"]{display:none}.whb span{display:none}.whb{padding:0 8px}}
+@media (max-width:430px){.hr .ib{width:40px}.hr.bk .whb span{display:none}.hr.bk .whb{padding:0 8px}}
+@media (max-width:400px){.lr.li .h>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}.lr.li .h b{font-size:14px}}
 @media (max-width:370px){body{font-size:15px}.sum{font-size:13px}.sum b{font-size:13px!important}.sum span{font-size:11.5px!important}.tabs button{font-size:10px;min-height:52px}.subt button{padding:11px 8px 8px}.hr b{font-size:16px}}
 .in{max-width:900px;margin:0 auto}
 header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--hdl);padding-top:max(4px,env(safe-area-inset-top));position:relative;z-index:6}
@@ -493,8 +495,8 @@ const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching || S.
 function rHeader() {
   { const AL = aliases(); if (AL[S.who]) S.who = AL[S.who]; }
   const per = ['rec', 'st', 'bud'].includes(S.tab) || (S.tab === 'acc' && !S.acc);
-  $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
-  $('back').hidden = !canBack();
+  $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : (innerWidth < 360 && canBack() ? MONS[+S.month.slice(5) - 1].replace(/^./, c => c.toUpperCase()) : MON[+S.month.slice(5) - 1]) + ' ' + S.month.slice(0, 4);
+  $('back').hidden = !canBack(); document.querySelector('.hr').classList.toggle('bk', canBack());
   ['prevM', 'nextM'].forEach(i => $(i).hidden = !per || allMode());
   $('whoB').hidden = S.limOpen && per;
   const opts = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)]));
@@ -566,7 +568,7 @@ function rRec() {
     let cells = WD.map((w, i) => `<div class="h" style="${i >= 5 ? 'color:var(--gold)' : ''}">${w}</div>`).join('');
     const weeks = Math.ceil((off + daysIn(S.month)) / 7);
     for (let i = 0; i < weeks * 7; i++) { const d = new Date(y, m, 1 - off + i), k = ds(d), r = map[k];
-      cells += `<button data-day="${k}" class="${d.getMonth() !== m ? 'o' : ''} ${k === today() ? 't' : ''}" aria-pressed="${S.day === k}"><span class="dn">${d.getDate()}</span><span>${r && r.i ? `<span class="v inc">${num(r.i, 1).replace(/ /g, "\u2009")}</span>` : ''}${r && r.e ? `<span class="v exp">${num(r.e, 1).replace(/ /g, "\u2009")}</span>` : ''}</span></button>`; }
+      cells += `<button data-day="${k}" class="${d.getMonth() !== m ? 'o' : ''} ${k === today() ? 't' : ''}" aria-pressed="${S.day === k}"><span class="dn">${d.getDate()}</span><span>${r && r.i ? `<span class="v inc">${num(r.i, innerWidth < 400 ? 0 : 1).replace(/ /g, "\u2009")}</span>` : ''}${r && r.e ? `<span class="v exp">${num(r.e, innerWidth < 400 ? 0 : 1).replace(/ /g, "\u2009")}</span>` : ''}</span></button>`; }
     h += `<div class="cal">${cells}</div>`;
     h += S.day && S.day.startsWith(S.month) ? (dayBlocks(l.filter(x => x.d === S.day)) || '<p class="muted" style="margin-top:14px">Цього дня записів немає.</p>') : '';
   }

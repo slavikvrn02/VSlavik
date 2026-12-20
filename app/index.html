@@ -47,6 +47,17 @@ header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--h
 .whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
 .whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.av,.avs button{font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2','Noto Sans Symbols',Inter,system-ui,sans-serif;font-variant-emoji:text}
+.av{--c:#888;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:none;font-style:normal;font-size:12px;font-weight:700;line-height:1;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 38%,transparent)}
+.av.xs{width:16px;height:16px;font-size:9.5px}.av.lg{width:44px;height:44px;font-size:20px}
+.pf{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}.pfh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.pfh input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.pf .l{display:block;font-size:13px;color:var(--mut);margin:10px 0 6px}.pf .cols{grid-template-columns:repeat(auto-fill,36px);gap:10px}.pf .cols button{width:36px;height:36px;font-size:15px}
+.avs{display:flex;flex-wrap:wrap;gap:6px}.avs button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:600;display:grid;place-items:center;padding:0}.avs button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.adot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.lc{border:0;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600;color:var(--overT);background:color-mix(in srgb,var(--overT) 14%,transparent);flex:none;white-space:nowrap}
+.limh{display:flex;align-items:center;justify-content:space-between;font-size:13px;opacity:.75;padding:2px 6px 4px}
+.qmr{display:grid;grid-template-columns:26px minmax(0,1fr) 92px 36px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.qmr .m b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qmr .m span{font-size:12.5px;color:var(--mut)}.qmr input{min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;text-align:right;background:var(--bg);width:100%}.qmr .ib{width:36px;height:36px}
+.mo.mh{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:10px 0 6px;border-bottom:1px solid var(--line)}.mo.mh span{text-align:right}.mo.mh span:first-child{text-align:left}
 .sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 3px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:var(--hdg)}
 .sum span{opacity:.6;font-size:12.5px}.sum>button{white-space:nowrap}
 .sum b{font:600 14px Outfit,sans-serif;white-space:nowrap;letter-spacing:-.2px}
@@ -127,10 +138,10 @@ button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
 .cal button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-2px}
 .cal .dn{font-size:13px;font-weight:600}
 .cal .v{font-size:clamp(9px,2.45vw,12px);letter-spacing:-.35px;text-align:right;white-space:nowrap;overflow:hidden;font-weight:600;display:block}
-.mo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;align-items:center}
-.mo b{font:600 16px Outfit,sans-serif}
+.mo{display:grid;grid-template-columns:minmax(0,1.05fr) 1fr 1fr 1fr;gap:0 8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;align-items:center}
+.mo b{font:500 15px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mo span{font-size:13px;color:var(--mut)}
-.mo .a{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
+.mo .a{text-align:right;font-weight:600;white-space:nowrap;font-size:14px;letter-spacing:-.2px}
 .mo .a small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
 .kp div{background:var(--card);border-radius:16px;padding:12px 14px}
@@ -286,7 +297,7 @@ claude-share{display:contents}
    <div class="hr">
     <button class="ib" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <button class="ib" id="prevM" aria-label="Попередній період"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <b id="mLabel">…</b>
+    <b id="mLabel">…</b><span id="limW"></span>
     <button class="ib" id="nextM" aria-label="Наступний період"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="whb" id="whoB" aria-haspopup="true" aria-expanded="false" aria-label="Чиї записи"></button>
    </div>
@@ -404,6 +415,12 @@ function aliases() { const m = {}; for (const id in people) if (people[id] && pe
 const unclaimed = () => { const AL = aliases(); return Object.keys(people).filter(id => people[id] && people[id].placeholder && !AL[id]); };
 function whoIds() { const AL = aliases(), s = new Set(Object.keys(people).filter(id => !AL[id])); all().forEach(x => x.who && s.add(x.who)); if (me) s.add(me); return [...s].sort((a, b) => (a === ownerId ? -1 : b === ownerId ? 1 : 0) || a.localeCompare(b)); }
 function whoName(id) { if (people[id] && people[id].nick) return people[id].nick; if (profs[id] && profs[id].name) return profs[id].name.split(' ')[0]; return id === me ? 'Я' : 'Партнер'; }
+const AVS = ['', '♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓', '★', '✦', '☾', '☀', '♠', '♥', '♦', '♣', '◆', '∞', '⚡'];
+const whoAv = id => (people[id] && people[id].av) || (whoName(id)[0] || '?').toUpperCase();
+const txt = g => /[\p{L}\p{N}]/u.test(g) ? g : g + '\uFE0E';
+const av = (id, cls) => `<i class="av${cls ? ' ' + cls : ''}" style="--c:${esc(whoCol(id))}" aria-hidden="true">${esc(txt(whoAv(id)))}</i>`;
+const ACC_G = ['linear-gradient(90deg,#9a7b45,#e2c58e)', 'linear-gradient(90deg,#2f3d57,#7d93bb)', 'linear-gradient(90deg,#1d5a47,#5bb293)', 'linear-gradient(90deg,#6e2236,#c85a72)', 'linear-gradient(90deg,#5b4636,#b48a68)', 'linear-gradient(90deg,#3b3f46,#8b9099)'];
+const accG = id => ACC_G[Math.max(0, ACCS.findIndex(a => a.id === id)) % ACC_G.length];
 const whoCol = id => people[id] && people[id].color || PCOL[Math.max(0, whoIds().indexOf(id)) % PCOL.length];
 function merchants() {
   if (merchCache) return merchCache;
@@ -438,7 +455,7 @@ const pmode = () => S.tab === 'st' ? S.per : S.tab === 'acc' && !S.acc ? (S.accP
 const yearMode = () => pmode() === 'y';
 const allMode = () => pmode() === 'a';
 const TITLES = { acc: 'Рахунки', more: 'Налаштування' };
-const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching);
+const canBack = () => NAV.length > 0 || !!(S.drill || S.acc || S.searching || S.limOpen);
 function rHeader() {
   { const AL = aliases(); if (AL[S.who]) S.who = AL[S.who]; }
   const per = ['rec', 'st', 'bud'].includes(S.tab) || (S.tab === 'acc' && !S.acc);
@@ -447,16 +464,17 @@ function rHeader() {
   ['prevM', 'nextM'].forEach(i => $(i).hidden = !per || allMode());
   const opts = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)]));
   const curN = (opts.find(o => o[0] === S.who) || opts[0])[1];
-  $('whoB').innerHTML = `${S.who !== 'all' ? `<i class="dot" style="background:${esc(whoCol(S.who))}"></i>` : ''}<span>${esc(curN)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
+  $('whoB').innerHTML = `${S.who !== 'all' ? `${av(S.who)}` : ''}<span>${esc(curN)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
   $('whoB').setAttribute('aria-expanded', S.whoOpen);
   $('whoM').hidden = !S.whoOpen;
-  if (S.whoOpen) $('whoM').innerHTML = opts.map(([i, n]) => `<button role="menuitemradio" data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `<i class="dot" style="background:${esc(whoCol(i))}"></i>` : '<i class="dot" style="background:conic-gradient(var(--acc) 0 50%,#4c8dff 0)"></i>'}${esc(n)}</button>`).join('');
+  if (S.whoOpen) $('whoM').innerHTML = opts.map(([i, n]) => `<button role="menuitemradio" data-w="${esc(i)}" aria-pressed="${S.who === i}">${i !== 'all' ? `${av(i)}` : '<i class="dot" style="background:conic-gradient(var(--acc) 0 50%,#4c8dff 0)"></i>'}${esc(n)}</button>`).join('');
   const l = inPer(mine(), S.month, allMode() ? 'a' : yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(S.month), bad = L.filter(x => x.st !== 'ok').length;
   $('sum').hidden = !per || S.tab === 'acc';
-  $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b>${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b>${num(ex)}</b></button><button data-go="net" aria-label="Баланс ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Баланс</span><b>${num(inc - ex)}</b></button><button id="limT" class="${bad && !S.limOpen ? 'w' : ''}" aria-expanded="${S.limOpen}" aria-controls="lim" aria-label="${S.limOpen ? 'Сховати ліміти' : 'Показати ліміти' + (bad ? `, під загрозою: ${bad}` : '')}">${S.limOpen ? '▴' : bad ? `${bad} ${plur(bad, 'ліміт', 'ліміти', 'лімітів')} під загрозою` : '▾'}</button>`;
+  $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b>${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b>${num(ex)}</b></button><button data-go="net" aria-label="Баланс ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Баланс</span><b>${num(inc - ex)}</b></button>`;
+  $('limW').innerHTML = per && bad ? `<button id="limT" class="lc" aria-expanded="${S.limOpen}" aria-controls="lim" aria-label="${S.limOpen ? 'Сховати ліміти' : 'Ліміти під загрозою: ' + bad}">⚠ ${bad}</button>` : '';
   $('lim').hidden = !S.limOpen || !per;
-  if (S.limOpen) $('lim').innerHTML = (L.length ? L.map(x => `<button class="l" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"${x.c !== topOf(x.c) ? ` data-ds="${esc(x.c)}"` : ''}`}><span>${limIcon(x.c)} ${esc(x.c === '_total' ? 'Усього' : subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)} ›</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></button>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
+  if (S.limOpen) $('lim').innerHTML = `<div class="limh"><span>Ліміти за місяць</span><button class="lnk" id="limT2">сховати ▴</button></div>` + (L.length ? L.map(x => `<button class="l" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"${x.c !== topOf(x.c) ? ` data-ds="${esc(x.c)}"` : ''}`}><span>${limIcon(x.c)} ${esc(x.c === '_total' ? 'Усього' : subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)} ›</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></button>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
 }
 
 /* ---------- render ---------- */
@@ -476,14 +494,14 @@ function txRow(x) {
   const ph = phsOf(x).length, tr = x.t === 'tr';
   const left = tr ? `<b>Переказ</b><span>${esc(accN(x.acc))} → ${esc(accN(x.to))}</span>` : `<b>${esc(topN(x.c))}</b><span>${esc(subN(x.c))}</span>`;
   const orig = x.cur && x.cur !== 'PLN' && x.oa ? `<small>${esc(num(x.oa, 1) + ' ' + x.cur)}${x.rate ? ' · ' + esc(String(x.rate).replace('.', ',')) : ''}</small>` : '';
-  const dot = S.who === 'all' && whoIds().length > 1 ? `<i class="dot" style="background:${esc(whoCol(x.who))}"></i>` : '';
+  const dot = S.who === 'all' && whoIds().length > 1 ? `${av(x.who, 'xs')}` : '';
   const sub = tr ? `${esc(accN(x.acc))} → ${esc(accN(x.to))}` : esc(subN(x.c) || topN(x.c));
   return `<button class="tx" data-e="${esc(x.id)}"><span class="ic">${icoE(tr ? '⇄' : icon(x.c), 'sm')}</span><span class="m"><b>${esc(x.n || (tr ? 'Переказ' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${sub}${tr ? '' : ' · ' + esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
 }
 function split(L) {
   if (S.who !== 'all' || whoIds().length < 2) return '';
   const by = {}; L.forEach(x => { if (x.t === 'e') by[x.who] = (by[x.who] || 0) + x.a; });
-  return `<span class="sp">${whoIds().map(w => `<span style="color:${esc(whoCol(w))}">${esc(whoName(w))} ${num(by[w] || 0, 1)}</span>`).join('')}</span>`;
+  return `<span class="sp">${whoIds().map(w => `<span style="color:${esc(whoCol(w))};display:inline-flex;align-items:center;gap:4px">${av(w, 'xs')}${esc(whoName(w))} ${num(by[w] || 0, 1)}</span>`).join('')}</span>`;
 }
 function dayBlocks(list) {
   const days = {}; list.forEach(x => (days[x.d] = days[x.d] || []).push(x)); const multi = new Set(list.map(x => x.d.slice(0, 7))).size > 1;
@@ -510,7 +528,7 @@ function rRec() {
   if (S.sub === 'cal') {
     const y = +S.month.slice(0, 4), m = +S.month.slice(5) - 1, off = (new Date(y, m, 1).getDay() + 6) % 7;
     const map = {}; l.forEach(x => { const r = map[x.d] || (map[x.d] = { e: 0, i: 0 }); if (x.t === 'e') r.e += x.a; if (x.t === 'i') r.i += x.a; });
-    let cells = WD.map((w, i) => `<div class="h" style="${i === 5 ? 'color:#4c8dff' : i === 6 ? 'color:var(--exp)' : ''}">${w}</div>`).join('');
+    let cells = WD.map((w, i) => `<div class="h" style="${i >= 5 ? 'color:var(--gold)' : ''}">${w}</div>`).join('');
     const weeks = Math.ceil((off + daysIn(S.month)) / 7);
     for (let i = 0; i < weeks * 7; i++) { const d = new Date(y, m, 1 - off + i), k = ds(d), r = map[k];
       cells += `<button data-day="${k}" class="${d.getMonth() !== m ? 'o' : ''} ${k === today() ? 't' : ''}" aria-pressed="${S.day === k}"><span class="dn">${d.getDate()}</span><span>${r && r.i ? `<span class="v inc">${num(r.i, 1).replace(/ /g, "\u2009")}</span>` : ''}${r && r.e ? `<span class="v exp">${num(r.e, 1).replace(/ /g, "\u2009")}</span>` : ''}</span></button>`; }
@@ -522,19 +540,21 @@ function rRec() {
     const ys = [...new Set(mine().map(x => x.d.slice(0, 4)).concat(curM().slice(0, 4)))].sort().reverse();
     h += `<button class="ysel" id="ysel" aria-expanded="${!!S.yOpen}">${y} рік <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${S.yOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg></button>`;
     if (S.yOpen) h += `<div class="yrs">${ys.map(v => `<button data-year="${v}" aria-pressed="${v === y}">${v}</button>`).join('')}</div>`;
-    h += `<button class="kp yt" data-yt="1" aria-label="Вибрати рік"><div><span>Дохід ${y}</span><b class="inc">${num(tot(yl, 'i'))}</b></div><div><span>Витрати ${y}</span><b class="exp">${num(tot(yl, 'e'))}</b></div><div><span>Разом</span><b>${num(tot(yl, 'i') - tot(yl, 'e'))}</b></div></button>`;
+    const yb = tot(yl, 'i') - tot(yl, 'e');
+    h += `<div class="kp kpb"><button data-go="i" data-per="y"><span>Дохід ${y}</span><b class="inc">${num(tot(yl, 'i'))}</b></button><button data-go="e" data-per="y"><span>Витрати ${y}</span><b class="exp">${num(tot(yl, 'e'))}</b></button><button data-go="net"><span>Баланс ${y}</span><b class="${yb < 0 ? 'neg' : 'pos'}">${num(yb)}</b></button></div><div class="mo mh"><span>Місяць</span><span>Дохід</span><span>Витрати</span><span>Баланс</span></div>`;
     for (let i = 12; i >= 1; i--) { const k = y + '-' + pad(i), ml = yl.filter(x => x.d.startsWith(k)); if (!ml.length && k > curM()) continue;
       const e = tot(ml, 'e'), inc = tot(ml, 'i');
-      h += `<button class="mo" data-month="${k}"><span><b>${MON[i - 1]}</b><br><span>1.${pad(i)} – ${daysIn(k)}.${pad(i)}</span></span><span class="a inc">${num(inc, 1)}</span><span class="a exp">${num(e, 1)}<small>${num(inc - e, 1)}</small></span></button>`; }
+      h += `<button class="mo" data-month="${k}"><b>${MON[i - 1]}</b><span class="a inc">${num(inc, 1)}</span><span class="a exp">${num(e, 1)}</span><span class="a ${inc - e < 0 ? 'neg' : 'pos'}">${num(inc - e, 1)}</span></button>`; }
   }
   if (S.sub === 'sum') {
     const e = tot(l, 'e'), inc = tot(l, 'i');
     const days = S.month === curM() ? +today().slice(8) : daysIn(S.month);
-    h += `<div class="kp"><div><span>Витрати</span><b class="exp">${num(e)}</b></div><div><span>Дохід</span><b class="inc">${num(inc)}</b></div><div><span>В середньому за день</span><b>${num(e / days)}</b></div><div><span>Записів</span><b>${l.length}</b></div></div>`;
+    h += `<div class="kp kpb"><button data-go="e"><span>Витрати</span><b class="exp">${num(e)}</b></button><button data-go="i"><span>Дохід</span><b class="inc">${num(inc)}</b></button><button data-sub="cal"><span>У середньому за день</span><b>${num(e / days)}</b></button><button data-sub="day"><span>Записів</span><b>${l.length}</b></button></div>`;
     const ba = {}; l.filter(x => x.t === 'e').forEach(x => ba[x.acc] = (ba[x.acc] || 0) + x.a);
-    h += `<h2>Рахунки</h2><div class="box">${Object.entries(ba).map(([a, v]) => `<div class="lr"><div class="h"><span>${esc(accN(a))}</span><b>${zl(v, 1)}</b></div><div class="bar"><i style="width:${v / e * 100}%;background:var(--exp)"></i></div></div>`).join('') || '<p class="muted">—</p>'}</div>`;
+    const bae = Object.entries(ba).sort((a, b) => b[1] - a[1]);
+    h += `<h2>Рахунки</h2>${bae.map(([a, v]) => `<button class="cr" data-acc="${esc(a)}"><i class="adot" style="background:${accG(a)}"></i><span class="nm">${esc(accN(a))}<span class="pct">${Math.round(v / e * 100)}%</span></span><span class="a">${num(v, 1)}</span><span class="sb"><i style="width:${Math.max(2, v / bae[0][1] * 100)}%;background:${accG(a)}"></i></span></button>`).join('') || '<p class="muted">—</p>'}`;
     const bc = Object.entries(byCat(l, 'e', true)).sort((a, b) => b[1] - a[1]);
-    h += `<h2>Категорії</h2><div class="box">${bc.map(([c, v]) => `<button class="lr" data-drill="${esc(c)}"><div class="h"><span>${ico(c, 'sm')} ${esc(topN(c))}</span><b>${zl(v, 1)}</b></div><div class="bar"><i style="width:${v / bc[0][1] * 100}%;background:${COL[c] || 'var(--exp)'}"></i></div></button>`).join('') || '<p class="muted">—</p>'}</div>`;
+    h += `<h2>Категорії</h2>${bc.map(([c, v]) => `<button class="cr" data-drill="${esc(c)}">${ico(c)}<span class="nm">${esc(topN(c))}<span class="pct">${Math.round(v / e * 100)}%</span></span><span class="a">${num(v, 1)}</span><span class="sb"><i style="width:${Math.max(2, v / bc[0][1] * 100)}%"></i></span></button>`).join('') || '<p class="muted">—</p>'}`;
     h += `<p><button class="btn g s" id="csv">Скопіювати місяць як таблицю</button></p>`;
   }
   setView(h);
@@ -574,7 +594,7 @@ function rBud() {
   h += L.length ? `<div class="box">${L.map(x => `<button class="lr li${x.c === '_total' ? ' tl' : ''}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"${x.c !== topOf(x.c) ? ` data-ds="${esc(x.c)}"` : ''}`}>${icoE(x.c === '_total' ? '💰' : icon(x.c))}<div class="h"><span>${esc(limName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="ov">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span class="wo">Прогноз ${zl(x.proj)}</span>${x.rest != null ? ` · після ${+today().slice(8)}-го зазвичай ще ~${zl(x.rest)}` : ''}` : `Лишилось ${zl(x.l - x.s)}${isCur && x.rest >= 1 ? ` · до кінця місяця зазвичай ще ~${zl(x.rest)}` : ''}`}${x.sm ? ` · з них ${esc(whoName(S.who))}: ${zl(x.sm)}` : ''}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
   const ex = tot(l, 'e');
   const pw = {}, lb = inPer(all(), k, 'm'), exb = tot(lb, 'e'); lb.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
-  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / exb * 100)}%</b></div><div class="bar"><i style="width:${v / exb * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
+  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span>${av(w)} ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / exb * 100)}%</b></div><div class="bar"><i style="width:${v / exb * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
   const rk = 'v2_' + k, rep = reports[rk];
   h += `<h3 style="display:flex;align-items:center">Розбір місяця${rep ? `<span class="muted" style="margin-left:auto;font-weight:400;font-size:13px">${esc(new Date(rep.ts).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' }))}</span><button class="ib" id="aiGo" aria-label="Оновити розбір" style="width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>` : ''}</h3>`;
   h += rep ? `<div class="ai" id="aiT"></div>` : sample ? `<div class="ai">${aiBusy ? 'Аналізую місяць…' : isCur ? 'Місяць ще триває, можна отримати проміжний аналіз.' : 'Готую аналіз…'}</div>${aiBusy ? '' : '<p><button class="btn a" id="aiGo">Розібрати місяць</button></p>'}` : '<p class="muted">Текстовий аналіз недоступний у цьому перегляді.</p>';
@@ -657,7 +677,7 @@ function rAcc() {
   const L = inPer(mine(), S.month, S.accPer), inc = tot(L, 'i'), exp = tot(L, 'e'), st = S.accPer === 'a' ? ACCS.reduce((s, a) => s + (+a.st || 0), 0) : 0;
   const pl = S.accPer === 'm' ? 'за ' + MON[+S.month.slice(5) - 1].toLowerCase() : S.accPer === 'y' ? 'за ' + S.month.slice(0, 4) + ' рік' : 'за весь час';
   let h = `<div class="kp kpb"><button data-go="i"><span>Доходи</span><b class="inc">${num(inc, 1)}</b></button><button data-go="e"><span>Витрати</span><b class="exp">${num(exp, 1)}</b></button><button data-go="net"><span>Баланс</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b></button></div>`;
-  h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
+  h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span style="display:flex;align-items:center;gap:10px"><i class="adot" style="background:${accG(a.id)}"></i>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
   h += `<div style="margin-top:14px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><button class="btn g s" id="accEdit">Керувати рахунками</button><details class="info"><summary aria-label="Як рахується баланс">i</summary></details><p class="infot">Баланс рахунку = початкова сума + доходи − витрати ± перекази, за весь час.</p></div>`;
   setView(h);
 }
@@ -667,17 +687,17 @@ function acctDetails() {
   let h = `<div class="box acct"><div class="ar"><span class="muted">Акаунт Claude</span><b>${esc(nm || whoName(me))}</b>${em ? `<small>${esc(em)}</small>` : ''}</div>`;
   h += `<div class="ar"><span class="muted">Доступ</span>${canWrite ? '<b>Редагування</b>' : '<b style="color:var(--exp)">Тільки перегляд</b><small>Власник має дати вам роль Contributor або Editor у «Поділитися».</small>'}</div>`;
   const opts = [me].concat(me !== ownerId ? unclaimed() : []);
-  h += `<div class="ar"><span class="muted">Хто я</span><div class="chips">${opts.map(id => `<button ${id === me ? 'aria-pressed="true" disabled' : `data-claim="${esc(id)}"`}><i class="dot" style="background:${esc(whoCol(id))}"></i>${esc(id === me ? whoName(me) : people[id].nick)}</button>`).join('')}</div></div></div>`;
+  h += `<div class="ar"><span class="muted">Хто я</span><div class="chips">${opts.map(id => `<button ${id === me ? 'aria-pressed="true" disabled' : `data-claim="${esc(id)}"`}>${av(id)}${esc(id === me ? whoName(me) : people[id].nick)}</button>`).join('')}</div></div></div>`;
   return h;
 }
 function acctBox() {
   if (!me) return `<div class="menu" style="margin-top:6px"><button data-m="acct"><span class="who"><i class="dot" style="background:var(--mut)"></i>Вхід не виконано</span><span style="color:var(--exp)">тільки перегляд ›</span></button></div>`;
-  return `<div class="menu" style="margin-top:6px"><button data-m="acct"><span class="who"><i class="dot" style="background:${esc(whoCol(me))}"></i>${esc(whoName(me))}</span><span${canWrite ? '' : ' style="color:var(--exp)"'}>${canWrite ? 'редагування' : 'тільки перегляд'} ›</span></button></div>`;
+  return `<div class="menu" style="margin-top:6px"><button data-m="acct"><span class="who">${av(me)}${esc(whoName(me))}</span><span${canWrite ? '' : ' style="color:var(--exp)"'}>${canWrite ? 'редагування' : 'тільки перегляд'} ›</span></button></div>`;
 }
 function rMore() {
   $('subt').innerHTML = '';
   setView(acctBox() + `<div class="menu">
-   <button data-m="prof">Моє ім'я і колір <span>${esc(people[me] && people[me].nick || 'не вказано')}</span></button>
+   <button data-m="prof">${me === ownerId ? 'Люди: імена, кольори, значки' : "Моє ім'я і значок"} <span style="display:flex;gap:4px">${(me === ownerId ? whoIds() : [me]).map(id => av(id)).join('')}</span></button>
    <button data-m="cats">Категорії та підкатегорії <span>${CATS.filter(c => !c.hid).length}</span></button>
    <button data-m="accs">Рахунки <span>${ACCS.length}</span></button>
    <button id="editLim">Ліміти <span>${Object.keys(budgets).length}</span></button>
@@ -791,9 +811,11 @@ function drawForm() {
   const k = form.kind; let h = '';
   const head = t => `<div class="shh"><h2>${t}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>`;
   if (k === 'acct') h = head('Акаунт') + acctDetails();
+  if (k === 'qm') { const q = form.arg; h = head(`${q.items.length} ${plur(q.items.length, 'запис', 'записи', 'записів')}`) + `<p class="muted" style="margin-top:0">«${esc(q.text)}»</p>` + q.items.map((x, i) => `<div class="qmr">${ico(x.c, 'sm')}<div class="m"><b>${esc(x.n || subN(x.c) || topN(x.c))}</b><span>${+x.d.slice(8)}.${x.d.slice(5, 7)} · ${esc(subN(x.c) ? topN(x.c) + ' › ' + subN(x.c) : topN(x.c))}${x.t === 'i' ? ' · дохід' : ''}</span></div><input data-qa="${i}" inputmode="decimal" value="${x.a ? fmtA(x.a) : ''}" placeholder="сума" aria-label="Сума"><button class="ib" data-qx="${i}" aria-label="Прибрати">${I.x}</button></div>`).join('') + `<div class="acts"><button class="btn a" id="fSave">Додати</button></div>`; }
   if (k === 'phone') h = head('Іконка на екрані') + `<div class="howto"><b>iPhone</b><ol><li>Відкрийте посилання на застосунок у Safari і увійдіть у claude.ai.</li><li>«Поділитися» › «На екран „Додому“» › «Додати».</li></ol><b>Android</b><ol><li>Відкрийте посилання в Chrome і увійдіть у claude.ai.</li><li>Меню ⋮ › «Додати на головний екран».</li></ol></div>`;
   if (k === 'share') h = head('Друга людина') + `<div class="howto"><p style="margin:0 0 10px"><claude-share></claude-share></p>Додайте її пошту з роллю Contributor або Editor. Кожен пише записи під своїм ім'ям, «Разом» показує обох.</div>`;
-  if (k === 'prof') h = head("Моє ім'я") + `<div class="f"><label for="nick">Як вас підписувати</label><input id="nick" value="${esc(people[me] && people[me].nick || '')}" placeholder="Наприклад, Славік"></div><div class="f"><span class="l">Ваш колір (ним позначаються ваші записи в «Разом»)</span><div class="cols">${PCOL.map(c => { const by = whoIds().find(i => i !== me && whoCol(i) === c); return `<button data-pcol="${c}" aria-pressed="${whoCol(me) === c}" aria-label="${by ? 'Колір зайнятий: ' + esc(whoName(by)) : 'Колір'}" ${by ? 'disabled title="Зайнятий: ' + esc(whoName(by)) + '"' : ''} style="background:${c}">${whoCol(me) === c ? '✓' : ''}</button>`; }).join('')}</div></div><div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
+  if (k === 'prof') { const ids = me === ownerId ? whoIds() : [me]; h = head(ids.length > 1 ? 'Люди' : "Моє ім'я") + ids.map(id => { const c = whoCol(id), a = (people[id] && people[id].av) || '', L = (whoName(id)[0] || '?').toUpperCase();
+    return `<div class="pf" data-pid="${esc(id)}"><div class="pfh">${av(id, 'lg')}<input data-pn value="${esc(people[id] && people[id].nick || whoName(id))}" placeholder="Ім'я" aria-label="Ім'я" maxlength="30"></div><span class="l">Колір</span><div class="cols">${PCOL.map(x => `<button data-pc2="${x}" aria-pressed="${c === x}" aria-label="Колір" style="background:${x}">${c === x ? '✓' : ''}</button>`).join('')}</div><span class="l">Значок</span><div class="avs">${AVS.map(g => `<button data-pav="${esc(g)}" aria-pressed="${a === g}" aria-label="Значок ${g || 'перша літера'}">${esc(txt(g || L))}</button>`).join('')}</div></div>`; }).join('') + `<div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`; }
   if (k === 'rates') h = head('Курси до злотого') + ['UAH', 'USD', 'EUR'].map(c => `<div class="f"><label for="r_${c}">1 ${c} = … zł</label><input id="r_${c}" inputmode="decimal" value="${rates[c]}"></div>`).join('') + `<div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
   if (k === 'lims') { const m = limMonth(), base = (form.arg || '').replace('?', '') || S.month, src = m ? (bMonths[m] || budgets) : budgets;
     h = head('Ліміти') + `<div class="seg"><button data-lm="" aria-pressed="${!m}">Усі місяці</button><button data-lm="${esc(base)}" aria-pressed="${!!m}">Тільки ${MON[+base.slice(5) - 1].toLowerCase()} ${base.slice(0, 4)}</button></div>${m ? `<p class="muted">${bMonths[m] ? 'Свої ліміти на цей місяць.' : 'Зараз діють загальні. Збережіть, щоб цей місяць мав свої.'}</p>` : ''}${m && bMonths[m] ? '<p><button class="btn g s" id="limReset">Повернути загальні для цього місяця</button></p>' : ''}<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l__total"><b>Усі витрати за місяць, zł</b></label><input id="l__total" data-l="_total" inputmode="decimal" placeholder="—" value="${src._total || ''}" style="text-align:right"></div>` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" placeholder="—" value="${src[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" placeholder="—" value="${src[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`; }
@@ -853,7 +875,31 @@ function showDay(d) {
     el.scrollIntoView({ block: 'start', behavior: n ? 'smooth' : 'auto' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
   setTimeout(go, 80);
 }
+async function quickMulti(text) {
+  if (!sample) { openEdit(null, { n: text }); return; }
+  toast('Розбираю…');
+  const top = Object.values(merchants()).sort((x, y) => y.cnt - x.cnt).slice(0, 80).map(r => r.n + ' → ' + r.c).join('\n');
+  const ex = ((prefs && prefs.ql) || []).slice(-12).map(q => `«${q.t}» → ${q.r}`).join('\n');
+  const d0 = S.month === curM() ? today() : S.month + '-01';
+  let items = [];
+  try {
+    const r = await sample.json(`Сьогодні ${today()}. Відкритий місяць: ${S.month}. Користувач одним рядком написав, які записи додати в бюджет: "${text}".
+Розбий на окремі записи. Для кожного: t ("e" витрата або "i" дохід), a (сума числом у злотих; якщо суми немає, 0), d (дата YYYY-MM-DD; «10 число» = 10-те число відкритого місяця; без дати ${d0}), c (id найточнішої підкатегорії або категорії зі списку), n (назва магазину або короткий опис, якщо є), m (нотатка, якщо є).
+«На 10 і 11 число по 2 розходи» означає 4 записи: по два на кожну дату. Назви категорій користувач може писати неточно («дім» і «житло» — різні категорії, вибирай за змістом).
+Категорії (id = назва):
+${catList('e')}
+${catList('i')}
+Уже використані назви (назва → id):
+${top}
+${ex ? 'Як користувач писав раніше і що вийшло:\n' + ex + '\n' : ''}Відповідай лише JSON {"items":[{"t":"e","a":0,"d":"YYYY-MM-DD","c":"id","n":"","m":""}]}.`);
+    items = ((r && r.items) || []).filter(x => (TOP[x.c] || SUB[x.c]) && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(0, 30).map(x => ({ t: x.t === 'i' ? 'i' : 'e', a: Math.max(0, +x.a || 0), d: x.d, c: x.c, n: String(x.n || '').slice(0, 60), m: String(x.m || '').slice(0, 80) }));
+  } catch (e) {}
+  if (!items.length) { toast('Не вдалося розібрати, спробуйте сформулювати інакше'); return; }
+  openForm('qm', { text, items });
+}
+const isMulti = t => { const pd = parseDate(t), n = (pd.rest.match(/\d+(?:[.,]\d+)?/g) || []).length; return n >= 2 || t.length > 45 || /числ|розход|витрат|запис|кожн|щодня|\bпо \d|\bі на\b|\bта на\b/i.test(t); };
 async function quickAdd(text) {
+  if (isMulti(text)) return quickMulti(text);
   const pd = parseDate(text);
   const m = pd.rest.match(/(\d+(?:[.,]\d{1,2})?)/);
   if (!m) { openEdit(null, { n: text, ...(pd.d ? { d: pd.d } : {}) }); return; }
@@ -962,9 +1008,9 @@ document.addEventListener('click', async ev => {
     if (b.closest('#tabs')) { NAV.length = 0; S.searching = false; S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
     if (D.w) { S.who = D.w; S.whoOpen = false; rememberWho(); render(true); return; }
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
-    if (b.id === 'limT') { S.limOpen = !S.limOpen; rHeader(); return; }
+    if (b.id === 'limT' || b.id === 'limT2') { S.limOpen = !S.limOpen; rHeader(); return; }
     if (D.go) { const pm = pmode(); push(); S.limOpen = false; S.drill = ''; S.drillSub = ''; S.acc = ''; S.searching = false;
-      if (D.go === 'net') { S.tab = 'acc'; S.accPer = 'ym'; } else { S.tab = 'st'; S.st = D.go; S.per = pm; }
+      if (D.go === 'net') { S.tab = 'acc'; S.accPer = 'ym'; } else { S.tab = 'st'; S.st = D.go; S.per = D.per || pm; }
       $('main').scrollTop = 0; render(true); return; }
     if (D.go) { NAV.length = 0; S.drill = ''; S.drillSub = ''; S.acc = ''; S.tab = D.go; S.limOpen = false; render(true); return; }
     if (D.sub) { NAV.length = 0; if (S.tab === 'st') { S.per = D.sub; S.drill = ''; S.drillSub = ''; } else if (S.tab === 'acc') { S.accPer = D.sub; rememberPref('accPer', D.sub); } else { S.sub = D.sub; S.searching = false; } render(true); return; }
@@ -977,7 +1023,7 @@ document.addEventListener('click', async ev => {
     if (D.drill !== undefined) { push(); S.drill = D.drill; S.drillSub = D.ds || ''; S.limOpen = false; if (S.tab !== 'st') { S.tab = 'st'; S.per = 'm'; S.st = 'e'; } $('main').scrollTop = 0; render(true); return; }
     if (D.dsub !== undefined) { push(); S.drillSub = D.dsub; render(true); return; }
     if (D.stt) { S.st = D.stt; S.drill = ''; render(true); return; }
-    if (D.acc !== undefined) { push(); S.acc = D.acc; render(true); return; }
+    if (D.acc !== undefined) { push(); S.acc = D.acc; if (S.tab !== 'acc') S.tab = 'acc'; $('main').scrollTop = 0; render(true); return; }
     if (D.claim) { const p0 = people[D.claim] || {}, d = { nick: p0.nick || '', color: p0.color || whoCol(me), alias: D.claim }; people[me] = d; cache = null; S.who = me; rememberWho(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); toast('Готово, записи тепер ваші'); return; }
     if (D.newd) { openEdit(null, { d: D.newd }); return; }
     if (D.e) { const x = all().find(z => z.id === D.e); if (x) openEdit(x); return; }
@@ -1036,6 +1082,9 @@ document.addEventListener('click', async ev => {
   }
   /* settings */
   if (!form) return;
+  if (D.qx !== undefined) { const q = form.arg; document.querySelectorAll('[data-qa]').forEach(i => q.items[+i.dataset.qa].a = pf(i.value) || 0); q.items.splice(+D.qx, 1); if (!q.items.length) { sheet.close(); return; } drawForm(); return; }
+  if (D.pc2) { const f = b.closest('.pf'); f.querySelectorAll('[data-pc2]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.textContent = x === b ? '✓' : ''; }); f.querySelector('.av').style.setProperty('--c', D.pc2); return; }
+  if (D.pav !== undefined) { const f = b.closest('.pf'); f.querySelectorAll('[data-pav]').forEach(x => x.setAttribute('aria-pressed', x === b)); f.querySelector('.av').textContent = b.textContent; return; }
   if (D.pcol) { document.querySelectorAll('[data-pcol]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.textContent = x === b ? '✓' : ''; }); return; }
   if (D.ct) { form.arg = D.ct; drawForm(); return; }
   if (D.cedit) { form = { kind: 'cat', arg: D.cedit }; drawForm(); return; }
@@ -1050,7 +1099,11 @@ document.addEventListener('click', async ev => {
   if (b.id === 'limReset') { const m = form.arg; delete bMonths[m]; sheet.close(); render(true); if (db) db.doc('meta/budgets').set({ limits: budgets, months: bMonths }).then(() => toast('Для цього місяця знову діють загальні ліміти')).catch(onErr); return; }
   if (b.id === 'fSave') {
     const k = form.kind;
-    if (k === 'prof') { const cb = document.querySelector('[data-pcol][aria-pressed=true]'); const d = { ...(people[me] || {}), nick: $('nick').value.trim().slice(0, 30), color: cb ? cb.dataset.pcol : whoCol(me) }; delete d.placeholder; people[me] = d; sheet.close(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); return; }
+    if (k === 'prof') { document.querySelectorAll('#sheet .pf').forEach(f => { const id = f.dataset.pid, cb = f.querySelector('[data-pc2][aria-pressed=true]'), ab = f.querySelector('[data-pav][aria-pressed=true]'), d = { ...(people[id] || {}), nick: f.querySelector('[data-pn]').value.trim().slice(0, 30) || whoName(id), color: cb ? cb.dataset.pc2 : whoCol(id), av: ab ? ab.dataset.pav : '' }; if (id === me) delete d.placeholder; if (JSON.stringify(d) === JSON.stringify(people[id] || {})) return; people[id] = d; if (db) db.doc('people/' + id).set(d).catch(onErr); }); cache = null; sheet.close(); render(true); return; }
+    if (k === 'qm') { const q = form.arg; document.querySelectorAll('[data-qa]').forEach(i => q.items[+i.dataset.qa].a = pf(i.value) || 0); if (q.items.some(x => !(x.a > 0))) { toast('Вкажіть суму в кожному рядку'); return; }
+      const w = defWho(); for (const x of q.items) await saveTx({ ...x, cur: 'PLN', who: w, acc: 'card', phs: [] });
+      rememberPref('ql', ((prefs && prefs.ql) || []).concat({ t: q.text.slice(0, 140), r: q.items.map(x => `${x.d.slice(8)}.${x.d.slice(5, 7)} ${catName(x.c)} ${x.a}`).join('; ').slice(0, 300) }).slice(-15));
+      sheet.close(); showDay(q.items[0].d); toast(`Додано ${q.items.length} ${plur(q.items.length, 'запис', 'записи', 'записів')}`); return; }
     if (k === 'rates') { const nr = { ...rates }; ['UAH', 'USD', 'EUR'].forEach(c => { const v = pf($('r_' + c).value); if (v > 0) nr[c] = v; }); rates = nr; sheet.close(); if (db) db.doc('meta/rates').set(nr).catch(onErr); return; }
     if (k === 'lims') { const nb = {}, m = limMonth(); document.querySelectorAll('[data-l]').forEach(i => { const v = pf(i.value); if (v > 0) nb[i.dataset.l] = v; }); if (m) bMonths = { ...bMonths, [m]: nb }; else budgets = nb; sheet.close(); render(true); if (db) db.doc('meta/budgets').set({ limits: budgets, months: bMonths }).then(() => toast(m ? 'Ліміти на ' + MON[+m.slice(5) - 1].toLowerCase() + ' збережено' : 'Загальні ліміти збережено')).catch(onErr); return; }
     if (k === 'cat') { readCatForm(); const t = TOP[form.arg].t; await saveCats(); form = { kind: 'cats', arg: t }; drawForm(); toast('Збережено'); return; }

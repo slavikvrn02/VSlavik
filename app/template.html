@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Наш бюджет</title>
 <meta name="claude:search" content="Спільний трекер витрат і доходів для двох людей, схожий на Money Manager. Записи по днях, календар, місяці, статистика з круговою діаграмою і підкатегоріями, рахунки, ліміти й місячний аналіз. Витрату можна додати коротким текстом або фото чеку, який Claude розбирає по категоріях.">
 <meta name="apple-mobile-web-app-title" content="Бюджет">
@@ -463,7 +463,8 @@ function rHeader() {
   const per = ['rec', 'st', 'bud'].includes(S.tab) || (S.tab === 'acc' && !S.acc);
   $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
   $('back').hidden = !canBack();
-  ['prevM', 'nextM'].forEach(i => $(i).hidden = !per || allMode() || S.limOpen);
+  ['prevM', 'nextM'].forEach(i => $(i).hidden = !per || allMode());
+  $('whoB').hidden = S.limOpen && per;
   const opts = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)]));
   const curN = (opts.find(o => o[0] === S.who) || opts[0])[1];
   $('whoB').innerHTML = `${S.who !== 'all' ? `${av(S.who)}` : ''}<span>${esc(curN)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
@@ -476,8 +477,8 @@ function rHeader() {
   $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b>${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b>${num(ex)}</b></button><button data-go="net" aria-label="Баланс ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Баланс</span><b>${num(inc - ex)}</b></button>`;
   $('sum').insertAdjacentHTML('beforeend', `<button id="limT" class="lb2${bad ? ' w' : ''}" aria-expanded="${S.limOpen}" aria-controls="lim" aria-label="Ліміти${bad ? ', під загрозою: ' + bad : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>${bad ? `<i>${bad}</i>` : ''}</button>`);
   $('lim').hidden = !S.limOpen || !per;
-  const LK = S.limM || S.month, LL = limits(LK), lms = []; for (let m = curM() > S.month ? curM() : S.month, n = 0; n < 12; n++, m = addM(m, -1)) lms.push(m);
-  if (S.limOpen) $('lim').innerHTML = `<div class="limh"><span>Ліміти · ${MON[+LK.slice(5) - 1].toLowerCase()} ${LK.slice(0, 4)}</span></div><div class="lmc">${lms.map(m => { const o = limits(m).filter(x => x.st === 'over').length; return `<button data-lmk2="${m}" aria-pressed="${m === LK}">${MONS[+m.slice(5) - 1]}${m.slice(0, 4) !== curM().slice(0, 4) ? ' ' + m.slice(2, 4) : ''}${o ? `<i>${o}</i>` : ''}</button>`; }).join('')}</div>` + (LL.length ? LL.map(x => `<button class="l" data-lmk="${LK}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"${x.c !== topOf(x.c) ? ` data-ds="${esc(x.c)}"` : ''}`}><span>${limIcon(x.c)} ${esc(x.c === '_total' ? 'Усього' : subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)} ›</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></button>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
+  const LK = S.month, LL = limits(LK);
+  if (S.limOpen) $('lim').innerHTML = `<div class="limh"><span>Ліміти за ${MON[+LK.slice(5) - 1].toLowerCase()} · гортайте стрілками вгорі</span></div>` + (LL.length ? LL.map(x => `<button class="l" data-lmk="${LK}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"${x.c !== topOf(x.c) ? ` data-ds="${esc(x.c)}"` : ''}`}><span>${limIcon(x.c)} ${esc(x.c === '_total' ? 'Усього' : subN(x.c) || topN(x.c))}</span><span>${num(x.s)} / ${num(x.l)} ›</span><div class="t"><i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div></button>`).join('') : '<p style="margin:8px 0">Лімітів ще немає.</p>') + `<button class="lnk" data-go="bud">Бюджет →</button>`;
 }
 
 /* ---------- render ---------- */
@@ -1011,8 +1012,7 @@ document.addEventListener('click', async ev => {
     if (b.closest('#tabs')) { NAV.length = 0; S.searching = false; S.tab = D.t; S.drill = ''; S.drillSub = ''; S.acc = ''; S.limOpen = false; $('main').scrollTop = 0; render(true); return; }
     if (D.w) { S.who = D.w; S.whoOpen = false; rememberWho(); render(true); return; }
     if (b.id === 'prevM' || b.id === 'nextM') { const n = b.id === 'prevM' ? -1 : 1; S.month = addM(S.month, yearMode() ? 12 * n : n); S.day = ''; render(true); return; }
-    if (b.id === 'limT') { S.limOpen = !S.limOpen; S.limM = S.month; rHeader(); return; }
-    if (D.lmk2) { S.limM = D.lmk2; rHeader(); const c = b.closest('.lmc'); if (c) { const a = c.querySelector('[aria-pressed=true]'); if (a) a.scrollIntoView({ inline: 'center', block: 'nearest' }); } return; }
+    if (b.id === 'limT') { S.limOpen = !S.limOpen; rHeader(); return; }
     if (D.go) { const pm = pmode(); push(); if (D.lmk) S.month = D.lmk; S.limOpen = false; S.drill = ''; S.drillSub = ''; S.acc = ''; S.searching = false;
       if (D.go === 'net') { S.tab = 'acc'; S.accPer = 'ym'; } else { S.tab = 'st'; S.st = D.go; S.per = D.per || pm; }
       $('main').scrollTop = 0; render(true); return; }

@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--hd:linear-gradient(180deg,#26241f 0%,#15140f 100%);--hdink:#efe6d2;--hdt:#e9cf9a;--hdg:rgba(255,255,255,.07);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}}
 :root[data-theme=dark]{--hd:linear-gradient(180deg,#26241f 0%,#15140f 100%);--hdink:#efe6d2;--hdt:#e9cf9a;--hdg:rgba(255,255,255,.07);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
 h2{font-family:Outfit,Inter,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
 h3{font-size:16px;font-weight:600;margin:20px 0 6px}
@@ -29,7 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
-.app{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);max-width:100vw;overflow:hidden}
+.app{display:flex;flex-direction:column;position:fixed;inset:0;height:100%;height:100dvh;max-width:100vw;overflow:hidden}
 .pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (max-width:413px){.sum{flex-wrap:nowrap;gap:6px}.sum>button:not(#limT){flex-direction:column;align-items:center;gap:0;line-height:1.2;padding:2px 4px}.sum span{font-size:11px!important}}
@@ -114,7 +114,7 @@ button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(
 .tx:hover{background:var(--soft)}
 .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
 .tx.sel{background:var(--soft);border-radius:8px;box-shadow:0 0 0 6px var(--soft);border-bottom-color:transparent;position:relative;z-index:1}
-.lpm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--vb,0px) + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);width:min(92vw,360px)}
+.lpm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);width:min(92vw,360px)}
 .lpm button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:12px;font-weight:600;background:var(--card);color:var(--ink)}
 .lpm button svg{width:20px;height:20px}
 .lpm .del{background:light-dark(#fde5e2,#3d1d1a);color:light-dark(#c62a1c,#ff7a6b)}
@@ -195,7 +195,7 @@ button.cr:hover{background:var(--soft)}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:400}
 .menu .who{display:flex;align-items:center;gap:10px;font-weight:500}
 .menu button span{color:var(--mut);font-size:14px;font-weight:400;display:inline-flex;align-items:center;gap:4px}
-dialog{overflow-y:auto;overscroll-behavior:contain;border:0;padding:0;border-radius:16px 16px 0 0;width:100%;max-width:620px;margin:auto auto var(--vb,0px);max-height:min(calc(var(--vh,100%) * .94),calc(var(--vh,100%) - env(safe-area-inset-top) - 12px));background:var(--bg);color:var(--ink)}
+dialog{overflow-y:auto;overscroll-behavior:contain;border:0;padding:0;border-radius:16px 16px 0 0;width:100%;max-width:620px;margin:auto auto 0;max-height:94%;background:var(--bg);color:var(--ink)}
 @media(min-width:700px){dialog{border-radius:16px;margin:auto}}
 dialog::backdrop{background:rgba(3,10,9,.6)}
 .sh{padding:14px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
@@ -266,13 +266,13 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:18px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + var(--vb,0px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:38px;padding:0 12px;flex:none}
 dialog.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:rgba(0,0,0,.94);padding:16px;cursor:zoom-out}
 dialog.lb[open]{display:grid;place-items:center}
 dialog.lb::backdrop{background:rgba(0,0,0,.6)}
 .lb .lx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
-.lb img{max-width:100%;max-height:calc(var(--vh,100%) - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:8px;object-fit:contain}
+.lb img{max-width:100%;max-height:calc(100vh - 32px);border-radius:8px;object-fit:contain}
 .prev{cursor:zoom-in}
 .ce{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;gap:6px;align-items:center;margin:6px 0}
 .ce input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;width:100%}
@@ -310,7 +310,7 @@ claude-share{display:contents}
 .vst .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .vst .cr .sb{grid-column:2/-1;height:4px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:-2px}
 .vst .cr .sb i{display:block;height:100%;border-radius:3px;background:var(--bar);box-shadow:0 1px 2px light-dark(rgba(20,22,27,.25),rgba(0,0,0,.4))}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + var(--vb,0px) + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 .fab{background:var(--acc);color:var(--accT);border-color:var(--acc)}
 </style>
 </head>
@@ -355,49 +355,6 @@ claude-share{display:contents}
 <dialog class="lb" id="lb" aria-label="Фото чеку"><button class="lx" aria-label="Закрити фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="Фото чеку" id="lbi"></dialog>
 
 <script>
-/* fit to the part of the frame that is really on screen.
-   Some viewers put the frame under their own top bar but make it as tall as the whole screen, so its bottom is off screen.
-   Sources, best first: the viewer's safe-area insets (full-screen mode), an IntersectionObserver reading of the visible part,
-   and, on phones, the screen height minus the viewer's top bar (learned on this phone, default 107px). */
-{ const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden;padding-top:env(safe-area-inset-top)';
-  const R = document.documentElement.style, ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('budget.' + k); localStorage.setItem('budget.' + k, v); } catch (e) { return null; } };
-  const phone = matchMedia('(pointer:coarse)').matches;
-  let io0 = null;
-  const set = (vh, vt, vb) => { R.setProperty('--vh', Math.round(vh) + 'px'); R.setProperty('--vt', Math.round(vt) + 'px'); R.setProperty('--vb', Math.max(0, Math.round(vb)) + 'px'); };
-  const clear = () => ['--vh', '--vt', '--vb'].forEach(k => R.removeProperty(k));
-  const fit = () => {
-    const H = innerHeight, inset = parseFloat(getComputedStyle(pr).paddingTop) || 0;
-    if (inset > 0) { clear(); return; }                                   /* full-screen mode: header and tabs pad themselves */
-    if (io0 && io0.vis > 240 && H - io0.vis > 6) { set(io0.vis, io0.top, H - io0.vis - io0.top); if (!io0.top && phone) ls('topOff', String(Math.round(scr() - io0.vis))); return; }
-    if (phone) {
-      const SH = scr();
-      if (H < SH - 40 && H > SH * .5) { ls('topOff', String(Math.round(SH - H))); clear(); return; }   /* frame already fits: remember the bar height */
-      if (H >= SH - 4) { const off = Math.min(200, Math.max(40, +ls('topOff') || (SH >= 800 ? 107 : 64))); set(SH - off, 0, H - (SH - off)); return; }
-    }
-    clear();
-  };
-  const scr = () => innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const io = new IntersectionObserver(es => { const e = es[es.length - 1], b = e.boundingClientRect, r = e.intersectionRect; if (!b.height) return;
-    io0 = e.isIntersecting ? { vis: Math.round(r.height), top: Math.max(0, Math.round(r.top - b.top)) } : null; fit(); },
-    { threshold: Array.from({ length: 201 }, (_, i) => i / 200) });
-  /* re-measure: the page around the frame can move, the frame can be re-created, and some browsers do not report that by themselves */
-  let rt = 0; const again = () => { clearTimeout(rt); rt = setTimeout(() => { fit(); io.unobserve(pr); io.observe(pr); }, 60); };
-  const go = () => { document.body.appendChild(pr); fit(); io.observe(pr); ['touchend', 'resize', 'orientationchange', 'focusin', 'focusout', 'pageshow', 'visibilitychange'].forEach(n => addEventListener(n, again, { passive: true })); addEventListener('scroll', again, { passive: true, capture: true }); setInterval(() => { if (!document.hidden) again(); }, 1000); };
-  if (document.body) go(); else addEventListener('DOMContentLoaded', go);
-  /* keep finger drags inside the app: only a list that can still scroll that way moves; nothing passes the drag on to the page around the frame */
-  let tx = 0, ty = 0;
-  addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (e.touches.length > 1) return;
-    const t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty, vert = Math.abs(dy) >= Math.abs(dx);
-    for (let el = e.target; el && el.nodeType === 1 && el !== document.body; el = el.parentElement) {
-      const cs = getComputedStyle(el);
-      if (vert && /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) { if ((dy > 0 && el.scrollTop <= 0) || (dy < 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1)) e.preventDefault(); return; }
-      if (!vert && /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) return;
-      if (el.tagName === 'INPUT' && el.type === 'range') return;
-    }
-    e.preventDefault();
-  }, { passive: false }); }
 {
 const DEF_CATS = /*CATS*/;
 const PAL = ['#ff7a1a','#ffa23a','#f5cd2f','#a6d44c','#3fbf8a','#2bb3c0','#4c8dff','#8a6cff','#d45bd1','#ff5f8f','#c28a5a','#8fa3a0','#e86a3a','#5fc4e8','#b0e05a','#ff8fb8','#9b8cff','#e0b84a','#4fd1b0','#d97a7a'];

@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Наш бюджет</title>
 <meta name="claude:search" content="Спільний трекер витрат і доходів для двох людей, схожий на Money Manager. Записи по днях, календар, місяці, статистика з круговою діаграмою і підкатегоріями, рахунки, ліміти й місячний аналіз. Витрату можна додати коротким текстом або фото чеку, який Claude розбирає по категоріях.">
 <meta name="apple-mobile-web-app-title" content="Бюджет">
@@ -195,7 +195,7 @@ button.cr:hover{background:var(--soft)}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:400}
 .menu .who{display:flex;align-items:center;gap:10px;font-weight:500}
 .menu button span{color:var(--mut);font-size:14px;font-weight:400;display:inline-flex;align-items:center;gap:4px}
-dialog{overflow-y:auto;overscroll-behavior:contain;border:0;padding:0;border-radius:16px 16px 0 0;width:100%;max-width:620px;margin:auto auto var(--vb,0px);max-height:calc(var(--vh,100%) * .94);background:var(--bg);color:var(--ink)}
+dialog{overflow-y:auto;overscroll-behavior:contain;border:0;padding:0;border-radius:16px 16px 0 0;width:100%;max-width:620px;margin:auto auto var(--vb,0px);max-height:min(calc(var(--vh,100%) * .94),calc(var(--vh,100%) - env(safe-area-inset-top) - 12px));background:var(--bg);color:var(--ink)}
 @media(min-width:700px){dialog{border-radius:16px;margin:auto}}
 dialog::backdrop{background:rgba(3,10,9,.6)}
 .sh{padding:14px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
@@ -272,7 +272,7 @@ dialog.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-heigh
 dialog.lb[open]{display:grid;place-items:center}
 dialog.lb::backdrop{background:rgba(0,0,0,.6)}
 .lb .lx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
-.lb img{max-width:100%;max-height:calc(var(--vh,100%) - 32px);border-radius:8px;object-fit:contain}
+.lb img{max-width:100%;max-height:calc(var(--vh,100%) - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:8px;object-fit:contain}
 .prev{cursor:zoom-in}
 .ce{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;gap:6px;align-items:center;margin:6px 0}
 .ce input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;width:100%}

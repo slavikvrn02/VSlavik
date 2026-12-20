@@ -355,16 +355,34 @@ claude-share{display:contents}
 <dialog class="lb" id="lb" aria-label="Фото чеку"><button class="lx" aria-label="Закрити фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="Фото чеку" id="lbi"></dialog>
 
 <script>
-/* fit to the part of the frame that is really on screen (some viewers make the frame taller than the visible area) */
-{ const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden';
-  const R = document.documentElement.style, clear = () => ['--vh', '--vt', '--vb'].forEach(k => R.removeProperty(k));
+/* fit to the part of the frame that is really on screen.
+   Some viewers put the frame under their own top bar but make it as tall as the whole screen, so its bottom is off screen.
+   Sources, best first: the viewer's safe-area insets (full-screen mode), an IntersectionObserver reading of the visible part,
+   and, on phones, the screen height minus the viewer's top bar (learned on this phone, default 107px). */
+{ const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden;padding-top:env(safe-area-inset-top)';
+  const R = document.documentElement.style, ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('budget.' + k); localStorage.setItem('budget.' + k, v); } catch (e) { return null; } };
+  const phone = matchMedia('(pointer:coarse)').matches;
+  let io0 = null;
+  const set = (vh, vt, vb) => { R.setProperty('--vh', Math.round(vh) + 'px'); R.setProperty('--vt', Math.round(vt) + 'px'); R.setProperty('--vb', Math.max(0, Math.round(vb)) + 'px'); };
+  const clear = () => ['--vh', '--vt', '--vb'].forEach(k => R.removeProperty(k));
+  const fit = () => {
+    const H = innerHeight, inset = parseFloat(getComputedStyle(pr).paddingTop) || 0;
+    if (inset > 0) { clear(); return; }                                   /* full-screen mode: header and tabs pad themselves */
+    if (io0 && io0.vis > 240 && H - io0.vis > 6) { set(io0.vis, io0.top, H - io0.vis - io0.top); if (!io0.top && phone) ls('topOff', String(Math.round(scr() - io0.vis))); return; }
+    if (phone) {
+      const SH = scr();
+      if (H < SH - 40 && H > SH * .5) { ls('topOff', String(Math.round(SH - H))); clear(); return; }   /* frame already fits: remember the bar height */
+      if (H >= SH - 4) { const off = Math.min(200, Math.max(40, +ls('topOff') || (SH >= 800 ? 107 : 64))); set(SH - off, 0, H - (SH - off)); return; }
+    }
+    clear();
+  };
+  const scr = () => innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   const io = new IntersectionObserver(es => { const e = es[es.length - 1], b = e.boundingClientRect, r = e.intersectionRect; if (!b.height) return;
-    const vis = Math.round(r.height), top = Math.max(0, Math.round(r.top - b.top));
-    if (e.isIntersecting && vis > 240 && b.height - vis > 6) { R.setProperty('--vh', vis + 'px'); R.setProperty('--vt', top + 'px'); R.setProperty('--vb', Math.max(0, Math.round(b.height - vis - top)) + 'px'); } else clear(); },
+    io0 = e.isIntersecting ? { vis: Math.round(r.height), top: Math.max(0, Math.round(r.top - b.top)) } : null; fit(); },
     { threshold: Array.from({ length: 201 }, (_, i) => i / 200) });
-  /* re-measure: the page around the frame can move (its own scroll), and some browsers do not report that by themselves */
-  let rt = 0; const again = () => { clearTimeout(rt); rt = setTimeout(() => { io.unobserve(pr); io.observe(pr); }, 60); };
-  const go = () => { document.body.appendChild(pr); io.observe(pr); ['touchend', 'resize', 'orientationchange', 'focusin', 'focusout'].forEach(n => addEventListener(n, again, { passive: true })); addEventListener('scroll', again, { passive: true, capture: true }); setInterval(() => { if (!document.hidden) again(); }, 1000); };
+  /* re-measure: the page around the frame can move, the frame can be re-created, and some browsers do not report that by themselves */
+  let rt = 0; const again = () => { clearTimeout(rt); rt = setTimeout(() => { fit(); io.unobserve(pr); io.observe(pr); }, 60); };
+  const go = () => { document.body.appendChild(pr); fit(); io.observe(pr); ['touchend', 'resize', 'orientationchange', 'focusin', 'focusout', 'pageshow', 'visibilitychange'].forEach(n => addEventListener(n, again, { passive: true })); addEventListener('scroll', again, { passive: true, capture: true }); setInterval(() => { if (!document.hidden) again(); }, 1000); };
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
   /* keep finger drags inside the app: only a list that can still scroll that way moves; nothing passes the drag on to the page around the frame */
   let tx = 0, ty = 0;

@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
-.app{display:flex;flex-direction:column;position:fixed;inset:0;height:100%;height:100dvh;max-width:100vw;overflow:hidden}
+.app{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:var(--vt,0px);height:100%;height:var(--vh,100dvh);max-width:100vw;overflow:hidden}
 .pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (max-width:370px){body{font-size:15px}.sum{font-size:13px}.sum b{font-size:13px!important}.sum span{font-size:11.5px!important}.tabs button{font-size:10px;min-height:52px}.subt button{padding:11px 8px 8px}.hr b{font-size:16px}}
@@ -85,7 +85,7 @@ header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--h
 .rb{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--acc);color:#fff;cursor:pointer}
 .rb.k{background:var(--ink);color:var(--bg)}
 .rb svg{width:22px;height:22px}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + var(--vb,0px) + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .dh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .dh .d{font:700 21px Outfit,sans-serif}
@@ -118,7 +118,7 @@ button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
 .tx:hover{background:var(--soft)}
 .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
 .tx.sel{background:light-dark(#ffe6d2,#3a2a1c);border-radius:8px;box-shadow:0 0 0 6px light-dark(#ffe6d2,#3a2a1c);border-bottom-color:transparent;position:relative;z-index:1}
-.lpm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.28);width:min(92vw,360px)}
+.lpm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--vb,0px) + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.28);width:min(92vw,360px)}
 .lpm button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:12px;font-weight:600;background:var(--card);color:var(--ink)}
 .lpm button svg{width:20px;height:20px}
 .lpm .del{background:light-dark(#fde5e2,#3d1d1a);color:light-dark(#c62a1c,#ff7a6b)}
@@ -201,7 +201,7 @@ button.cr:hover{background:var(--soft)}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:400}
 .menu .who{display:flex;align-items:center;gap:10px;font-weight:500}
 .menu button span{color:var(--mut);font-size:14px;font-weight:400}
-dialog{border:0;padding:0;border-radius:24px 24px 0 0;width:100%;max-width:620px;margin:auto auto 0;max-height:94%;background:var(--bg);color:var(--ink)}
+dialog{border:0;padding:0;border-radius:24px 24px 0 0;width:100%;max-width:620px;margin:auto auto var(--vb,0px);max-height:calc(var(--vh,100dvh) * .94);background:var(--bg);color:var(--ink)}
 @media(min-width:700px){dialog{border-radius:24px;margin:auto}}
 dialog::backdrop{background:rgba(3,10,9,.6)}
 .sh{padding:14px max(16px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
@@ -272,7 +272,7 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:18px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + var(--vb,0px) + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:38px;padding:0 12px;flex:none}
 dialog.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:rgba(0,0,0,.94);padding:16px;cursor:zoom-out}
 dialog.lb[open]{display:grid;place-items:center}
@@ -333,6 +333,15 @@ claude-share{display:contents}
 <dialog class="lb" id="lb" aria-label="Фото чеку"><button class="lx" aria-label="Закрити фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="Фото чеку" id="lbi"></dialog>
 
 <script>
+/* fit to the part of the frame that is really on screen (some viewers make the frame taller than the visible area) */
+{ const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden';
+  const R = document.documentElement.style, clear = () => ['--vh', '--vt', '--vb'].forEach(k => R.removeProperty(k));
+  const io = new IntersectionObserver(es => { const e = es[es.length - 1], b = e.boundingClientRect, r = e.intersectionRect; if (!b.height) return;
+    const vis = Math.round(r.height), top = Math.max(0, Math.round(r.top - b.top));
+    if (e.isIntersecting && vis > 240 && b.height - vis > 6) { R.setProperty('--vh', vis + 'px'); R.setProperty('--vt', top + 'px'); R.setProperty('--vb', Math.max(0, Math.round(b.height - vis - top)) + 'px'); } else clear(); },
+    { threshold: Array.from({ length: 201 }, (_, i) => i / 200) });
+  const go = () => { document.body.appendChild(pr); io.observe(pr); };
+  if (document.body) go(); else addEventListener('DOMContentLoaded', go); }
 {
 const DEF_CATS = [{"id": "x2", "t": "i", "ic": "💼", "n": "Зарплата", "s": []}, {"id": "x4", "t": "i", "ic": "🏅", "n": "Бонуси та премії", "s": []}, {"id": "x1", "t": "i", "ic": "🤑", "n": "Кишенькові", "s": []}, {"id": "x3", "t": "i", "ic": "💵", "n": "Пенсія", "s": []}, {"id": "x5", "t": "i", "ic": "➕", "n": "Інші доходи", "s": []}, {"id": "x6", "t": "e", "ic": "🛒", "n": "Їжа", "s": [{"id": "e5fa", "n": "Продукти"}, {"id": "x18", "n": "Обід"}, {"id": "x19", "n": "Вечеря"}, {"id": "x20", "n": "Кафе та ресторани"}, {"id": "x21", "n": "Кава"}, {"id": "98f7", "n": "Солодощі та снеки"}, {"id": "508e", "n": "Алкоголь"}]}, {"id": "home", "t": "e", "ic": "🏠", "n": "Житло", "s": [{"id": "9aef", "n": "Оренда"}, {"id": "35fb", "n": "Комунальні"}, {"id": "0000", "n": "Інтернет"}, {"id": "b455", "n": "Послуги рієлтора"}, {"id": "7c30", "n": "Комісії"}]}, {"id": "x11", "t": "e", "ic": "🧺", "n": "Дім і побут", "s": [{"id": "x37", "n": "Гігієна та побутова хімія"}, {"id": "x38", "n": "Дрібниці для дому"}, {"id": "x34", "n": "Техніка"}, {"id": "x35", "n": "Меблі"}, {"id": "55ca", "n": "Спальня"}, {"id": "x36", "n": "Кухня"}, {"id": "b6e5", "n": "Доставка"}, {"id": "76c4", "n": "Село"}]}, {"id": "subs", "t": "e", "ic": "📱", "n": "Підписки та сервіси", "s": [{"id": "4036", "n": "Підписки"}, {"id": "x33", "n": "Застосунки"}, {"id": "3428", "n": "Сервер"}, {"id": "5928", "n": "Мобільний зв'язок"}]}, {"id": "x9", "t": "e", "ic": "🚗", "n": "Транспорт", "s": [{"id": "x29", "n": "Пальне"}, {"id": "x26", "n": "Громадський транспорт"}, {"id": "x28", "n": "Таксі"}, {"id": "e735", "n": "Паркування"}, {"id": "bd9d", "n": "Платні дороги"}, {"id": "fb76", "n": "Мийка"}, {"id": "7c52", "n": "Ремонт авто"}, {"id": "21e4", "n": "Запчастини"}, {"id": "c602", "n": "Штрафи"}]}, {"id": "x12", "t": "e", "ic": "👕", "n": "Одяг і взуття", "s": [{"id": "x39", "n": "Одяг"}, {"id": "x41", "n": "Взуття"}, {"id": "2ee6", "n": "Біжутерія"}, {"id": "e626", "n": "Прикраси"}, {"id": "x42", "n": "Пральня та хімчистка"}]}, {"id": "x13", "t": "e", "ic": "💄", "n": "Краса", "s": [{"id": "x43", "n": "Косметика"}, {"id": "x44", "n": "Парфуми"}, {"id": "x46", "n": "Догляд і салон"}, {"id": "d584", "n": "Стрижка"}, {"id": "6ab3", "n": "Квіти"}]}, {"id": "x14", "t": "e", "ic": "💊", "n": "Здоров'я і спорт", "s": [{"id": "x48", "n": "Аптека"}, {"id": "d36f", "n": "Клініка"}, {"id": "x49", "n": "Лікарня"}, {"id": "x47", "n": "Спорт"}]}, {"id": "1b2b", "t": "e", "ic": "🚬", "n": "Сигарети", "s": [{"id": "40f6", "n": "Стіки"}, {"id": "3eb9", "n": "Кальян"}]}, {"id": "2255", "t": "e", "ic": "🎉", "n": "Відпочинок і розваги", "s": [{"id": "379c", "n": "Розваги"}, {"id": "2ff0", "n": "Картинг"}, {"id": "fb19", "n": "Караоке"}, {"id": "45b2", "n": "Футбол"}, {"id": "fad7", "n": "Падел"}, {"id": "7000", "n": "Басейн"}, {"id": "9782", "n": "Аквапарк"}, {"id": "8fa7", "n": "Будиночки"}, {"id": "f4f4", "n": "Готель"}]}, {"id": "x10", "t": "e", "ic": "🎬", "n": "Культура", "s": [{"id": "x31", "n": "Кіно"}, {"id": "x30", "n": "Книги"}, {"id": "x32", "n": "Музика"}]}, {"id": "x15", "t": "e", "ic": "📚", "n": "Навчання", "s": [{"id": "x53", "n": "Курси"}, {"id": "x52", "n": "Книги для навчання"}]}, {"id": "ffa9", "t": "e", "ic": "✈️", "n": "Подорожі", "s": [{"id": "9698", "n": "Авіаквитки"}, {"id": "97fd", "n": "Готелі"}, {"id": "9ae9", "n": "Транспорт"}, {"id": "62be", "n": "Пальне"}, {"id": "5aac", "n": "Платні дороги"}, {"id": "8e87", "n": "Паркування"}, {"id": "1a38", "n": "Мийка"}, {"id": "4e1d", "n": "Їжа та напої"}, {"id": "df55", "n": "Продукти"}, {"id": "817f", "n": "Солодощі"}, {"id": "f541", "n": "Сигарети"}, {"id": "132e", "n": "Розваги"}, {"id": "8056", "n": "Сувеніри"}, {"id": "0d7d", "n": "Техніка"}, {"id": "097f", "n": "Інтернет"}, {"id": "c6d2", "n": "Аптека"}]}, {"id": "x7", "t": "e", "ic": "👨‍👩‍👧", "n": "Близькі", "s": [{"id": "x23", "n": "Мама"}, {"id": "x22", "n": "Друзі"}, {"id": "x24", "n": "Випускники"}]}, {"id": "x16", "t": "e", "ic": "🎁", "n": "Свята і подарунки", "s": []}, {"id": "fdbd", "t": "e", "ic": "📄", "n": "Документи", "s": [{"id": "2fd8", "n": "Страховка"}, {"id": "82f5", "n": "Нотаріус"}]}, {"id": "x17", "t": "e", "ic": "📦", "n": "Інше", "s": []}];
 const PAL = ['#ff7a1a','#ffa23a','#f5cd2f','#a6d44c','#3fbf8a','#2bb3c0','#4c8dff','#8a6cff','#d45bd1','#ff5f8f','#c28a5a','#8fa3a0','#e86a3a','#5fc4e8','#b0e05a','#ff8fb8','#9b8cff','#e0b84a','#4fd1b0','#d97a7a'];

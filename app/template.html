@@ -12,14 +12,15 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0b1726);--card:light-dark(#f3f8fc,#12233a);--soft:light-dark(#e6f0f8,#1a3050);
 --ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#5a6b80,#93a6bd);--line:light-dark(#dbe6ef,#203651);
---hd:light-dark(#4fb3e8,#123a5c);--hdink:light-dark(#0b2540,#e8f4fc);--acc:#ff7a1a;--inc:light-dark(#1f8a5b,#47c28a);--exp:light-dark(#d9541a,#ff9a55);
+--hd:linear-gradient(180deg,#24272e 0%,#15171b 100%);--hdink:#f4f0e8;--acc:#ff7a1a;--inc:light-dark(#1f8a5b,#47c28a);--exp:light-dark(#d9541a,#ff9a55);
 --warn:#ffb020}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+.info{display:inline}.info summary{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--mut);font-size:12px;cursor:pointer;list-style:none;vertical-align:middle;margin-left:6px}.info summary::-webkit-details-marker{display:none}.info p{font-size:13px;color:var(--mut);margin:6px 0 0}
 h2{font-family:Outfit,Inter,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
-h3{font-size:16px;margin:20px 0 6px}
+h3{font-size:16px;font-weight:600;margin:20px 0 6px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -28,29 +29,26 @@ button{cursor:pointer}
 .pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .in{max-width:900px;margin:0 auto}
-header{background:var(--hd);color:var(--hdink);padding-top:max(4px,env(safe-area-inset-top));position:relative;z-index:6}
+header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 rgba(255,255,255,.06);padding-top:max(4px,env(safe-area-inset-top));position:relative;z-index:6}
 .hr{display:flex;align-items:center;gap:2px;min-height:46px}
 .hr b{font:600 17px Outfit,sans-serif;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:inherit;flex:none;padding:0}
 .ib:hover{background:rgba(127,127,127,.15)}
 .ib svg{width:22px;height:22px}
-.whb{flex:none;border:0;border-radius:999px;height:34px;padding:0 10px 0 12px;background:rgba(255,255,255,.28);color:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;max-width:42%}
+.whb{flex:none;border:1px solid rgba(255,255,255,.12);border-radius:999px;height:34px;padding:0 10px 0 12px;background:rgba(255,255,255,.08);color:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;max-width:42%}
 .whb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .whb{background:rgba(255,255,255,.1)}}
-:root[data-theme=dark] .whb{background:rgba(255,255,255,.1)}
 .whm{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(48px + max(4px,env(safe-area-inset-top)));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);padding:6px;min-width:180px;z-index:10}
 .whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
 .whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 3px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:rgba(255,255,255,.25)}
-.sum span{opacity:.75;font-size:12.5px}.sum>button{white-space:nowrap}
+.sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 3px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:rgba(255,255,255,.12)}
+.sum span{opacity:.6;font-size:12.5px}.sum>button{white-space:nowrap}
 .sum b{font:600 14px Outfit,sans-serif;white-space:nowrap;letter-spacing:-.2px}
 .sum #limT{opacity:.8}
-.sum #limT.w{opacity:1;color:light-dark(#8a1f00,#ffb27a);font-weight:600}
+.sum #limT.w{opacity:1;color:#ffb27a;font-weight:600}
 .lim{padding:0 4px 12px}
 .lim .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px;padding:5px 0}
-.lim .t{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lim .t{background:rgba(255,255,255,.12)}}
+.lim .t{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .lim .t i{display:block;height:100%;background:var(--hdink);border-radius:4px}
 .lim .t i.o{background:var(--acc)}.lim .t i.w{background:var(--warn)}
 .lnk{color:inherit;text-decoration:underline;cursor:pointer;background:none;border:0;padding:6px 0;font-size:14px}
@@ -87,9 +85,17 @@ button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
 .inc{color:var(--inc)}.exp{color:var(--exp)}
 .dg{background:var(--card);border-radius:14px;margin:12px 0 0;overflow:hidden;box-shadow:0 1px 0 var(--line)}
 .dg .dl{padding:0 12px}
-.tx{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:1px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;color:inherit}
+.tx{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:1px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;color:inherit}
 .dl .tx:last-child{border-bottom:0}
-.tx .ic{font-size:16px;text-align:center;line-height:1}
+.tx .ic{display:grid;place-items:center}
+.ci{--h:220;--s:38%;width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;flex:none;vertical-align:middle;font-size:16px;line-height:1;
+ background:linear-gradient(160deg,light-dark(hsl(var(--h) var(--s) 97%),hsl(var(--h) calc(var(--s) * .6) 30%)),light-dark(hsl(var(--h) var(--s) 87%),hsl(var(--h) calc(var(--s) * .6) 19%)));
+ color:light-dark(hsl(var(--h) calc(var(--s) + 10%) 30%),hsl(var(--h) var(--s) 82%));
+ box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08)),0 1px 2px light-dark(hsl(var(--h) 30% 40% / .22),rgba(0,0,0,.4))}
+.ci svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ci.sm{width:26px;height:26px;border-radius:8px}.ci.sm svg{width:15px;height:15px}
+.ci.lg{width:40px;height:40px;border-radius:12px}.ci.lg svg{width:22px;height:22px}
+.lr .h span:first-child,.cr .nm{display:flex;align-items:center;gap:10px}
 .tx:hover{background:var(--soft)}
 .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
 .tx.sel{background:light-dark(#ffe6d2,#3a2a1c);border-radius:8px;box-shadow:0 0 0 6px light-dark(#ffe6d2,#3a2a1c);border-bottom-color:transparent;position:relative;z-index:1}
@@ -101,7 +107,7 @@ button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
 .tx .c b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .c span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .m{line-height:1.25;overflow:hidden}
-.tx .m b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tx .m b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .tx .m b em{font-style:normal;font-weight:400;color:var(--mut);margin-left:6px}
 .tx .m span{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .tx .m svg{width:15px;height:15px;flex:none}
@@ -124,7 +130,7 @@ button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
 .kp div{background:var(--card);border-radius:16px;padding:12px 14px}
 .kp span{font-size:13px;color:var(--mut);display:block}
 .kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
-.kpb button{background:var(--card);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:block}.kpb button small{display:block;margin-top:2px;font-size:12px}.kpb button:active{opacity:.7}
+.kpb button{background:var(--card);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:block}.kpb button{position:relative}.kpb button::after{content:'›';position:absolute;right:12px;top:10px;color:var(--mut);font-size:18px}.kpb button:active{opacity:.7}
 .kp small{font-size:13px;color:var(--mut)}
 .ymb{margin-top:12px;padding:12px}.ymc{width:100%;height:auto;display:block;margin-top:6px}.ymb .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.ymb .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .ym{background:var(--card);border-radius:16px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--inc,#1f8a5b)}.ym .be{background:var(--exp)}.ym button.yr{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
@@ -140,10 +146,12 @@ button.dh:hover{background:light-dark(#cfe9f8,#1d4568)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .donut{display:grid;place-items:center;padding:6px 0}
 .donut svg{width:min(250px,68vw);height:auto}
-.cr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;border-bottom:1px solid var(--line);padding:11px 0;text-align:left}
+.cr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;border:0;background:none;border-bottom:1px solid var(--line);padding:11px 0;text-align:left}
 button.cr:hover{background:var(--soft)}
-.pc{font-size:13px;font-weight:700;border-radius:7px;padding:3px 0;width:3.4em;text-align:center;color:#111}
-.cr .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .pct{color:var(--mut);font-size:12.5px;font-weight:400;margin-left:2px}
+.cr .sb{grid-column:2/-1;height:4px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:-2px}
+.cr .sb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,light-dark(#3a3f48,#c9c6bf),light-dark(#6b7280,#8d8a84));box-shadow:0 1px 2px light-dark(rgba(20,22,27,.25),rgba(0,0,0,.4))}
+.cr .nm{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr .a{font:600 14px Outfit,sans-serif;white-space:nowrap}
 .back{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--acc);font-weight:600;padding:10px 0;min-height:44px}
 .bar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;position:relative}
@@ -152,7 +160,7 @@ button.cr:hover{background:var(--soft)}
 .bar i.o{background:var(--acc)}.bar i.w{background:var(--warn)}
 .lr{padding:11px 0;border:0;border-bottom:1px solid var(--line);display:grid;gap:5px;width:100%;background:none;text-align:left}
 .lr:last-child{border-bottom:0}
-.lr.tl{border-bottom:2px solid var(--line);padding-bottom:13px}.lr.tl .h{font-weight:700;font-size:16px}
+.lr.tl{border-bottom:2px solid var(--line);padding-bottom:13px}.lr.tl .h{font-weight:600;font-size:16px}
 .lr .h{display:flex;justify-content:space-between;gap:10px}
 .lr .h b{font-weight:600;white-space:nowrap}
 .lr small{font-size:13px;color:var(--mut)}
@@ -169,7 +177,8 @@ button.cr:hover{background:var(--soft)}
 .ac{display:flex;justify-content:space-between;width:100%;border:0;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:6px;text-align:left;font-weight:500}
 .ac b{font:600 14px Outfit,sans-serif}
 .neg{color:var(--exp)}.pos{color:var(--inc)}
-.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:500}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:400}
+.menu .who{display:flex;align-items:center;gap:10px;font-weight:500}
 .menu button span{color:var(--mut);font-size:14px;font-weight:400}
 dialog{border:0;padding:0;border-radius:24px 24px 0 0;width:100%;max-width:620px;margin:auto auto 0;max-height:94%;background:var(--bg);color:var(--ink)}
 @media(min-width:700px){dialog{border-radius:24px;margin:auto}}
@@ -359,6 +368,10 @@ indexCats();
 const topOf = id => PAR[id] || id;
 const topN = id => TOP[topOf(id)] ? TOP[topOf(id)].n : 'Без категорії';
 const icon = id => TOP[topOf(id)] && TOP[topOf(id)].ic || '';
+const ICO = {"💼": ["<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", 150, "38%"], "🏅": ["<circle cx=\"12\" cy=\"15\" r=\"5\"/><path d=\"M8.5 11.3 6 3h4l2 4 2-4h4l-2.5 8.3\"/>", 45, "38%"], "🤑": ["<path d=\"M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-4a2 2 0 0 0 0 4h4v2a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6\"/>", 150, "38%"], "💵": ["<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 12h.01M18 12h.01\"/>", 150, "38%"], "➕": ["<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/>", 150, "38%"], "🛒": ["<path d=\"M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2\"/><circle cx=\"9\" cy=\"19.5\" r=\"1.3\"/><circle cx=\"17\" cy=\"19.5\" r=\"1.3\"/>", 145, "38%"], "🏠": ["<path d=\"M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z\"/>", 215, "38%"], "🧺": ["<path d=\"M5 10h14l-1.5 9.2a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8z\"/><path d=\"M8 10a4 4 0 0 1 8 0M3.5 10h17\"/>", 180, "38%"], "📱": ["<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18h2\"/>", 265, "38%"], "🚗": ["<path d=\"M5.5 18H4a1 1 0 0 1-1-1v-4l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4a1 1 0 0 1-1 1h-1.5M9.5 18h5M3 13h18\"/><circle cx=\"7.5\" cy=\"18\" r=\"2\"/><circle cx=\"16.5\" cy=\"18\" r=\"2\"/>", 35, "38%"], "👕": ["<path d=\"M8 3 3.5 5.5 2 10l4 1.5V21h12v-9.5l4-1.5-1.5-4.5L16 3a4 4 0 0 1-8 0z\"/>", 235, "38%"], "💄": ["<path d=\"M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z\"/><path d=\"M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>", 330, "38%"], "💊": ["<path d=\"M20.8 8.6a5 5 0 0 0-8.8-3.2 5 5 0 0 0-8.8 3.2c0 5.4 8.8 11.4 8.8 11.4s8.8-6 8.8-11.4z\"/><path d=\"M4 12h3.5l2-3 3 6 2-3H20\"/>", 0, "38%"], "🚬": ["<rect x=\"2\" y=\"14\" width=\"20\" height=\"4\" rx=\"1\"/><path d=\"M16 14v4M17 10.5c0-1.5 1.5-1.5 1.5-3S17 6 17 4.5M20.5 10.5c0-1.5 1.5-1.5 1.5-3\"/>", 30, "8%"], "🎉": ["<path d=\"M4 20l4-11 7 7z\"/><path d=\"M14 4c.5 1.5 0 3-1.5 3.5M20 10c-1.5-.5-3 0-3.5 1.5M18 3v2M21 6h-2\"/>", 20, "38%"], "🎬": ["<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4\"/>", 285, "38%"], "📚": ["<path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z\"/>", 205, "38%"], "✈️": ["<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", 195, "38%"], "👨‍👩‍👧": ["<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20a6 6 0 0 1 12 0\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M15.8 14.2A5 5 0 0 1 21 19\"/>", 350, "38%"], "🎁": ["<rect x=\"3.5\" y=\"8\" width=\"17\" height=\"4\" rx=\"1\"/><path d=\"M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 15 8 12 8z\"/>", 310, "38%"], "📄": ["<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", 220, "14%"], "📦": ["<path d=\"M21 8 12 3 3 8v8l9 5 9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/>", 40, "12%"], "💰": ["<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"2.8\"/><path d=\"M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6\"/>", 40, "38%"], "⇄": ["<path d=\"M7 7h13l-3-3M17 17H4l3 3\"/>", 220, "10%"]};
+const icoE = (e, cls) => { const k = (e || '').replace(/\uFE0F/g, ''), d = ICO[k] || ICO[k + '\uFE0F'] || ICO[e]; return d ? `<span class="ci${cls ? ' ' + cls : ''}" style="--h:${d[1]};--s:${d[2]}" aria-hidden="true"><svg viewBox="0 0 24 24">${d[0]}</svg></span>` : `<span class="ci${cls ? ' ' + cls : ''}" style="--s:0%" aria-hidden="true">${esc(e || '•')}</span>`; };
+const ico = (c, cls) => icoE(icon(c), cls);
+
 const subN = id => SUB[id] ? SUB[id].n : '';
 const catName = id => SUB[id] ? topN(id) + ' › ' + SUB[id].n : topN(id);
 const typeOf = id => (TOP[topOf(id)] || {}).t || 'e';
@@ -393,7 +406,7 @@ function merchants() {
 function balance(accId) { const a = ACCS.find(z => z.id === accId) || { st: 0 }; return mine().reduce((s, x) => x.t === 'i' && x.acc === accId ? s + x.a : x.t === 'e' && x.acc === accId ? s - x.a : x.t === 'tr' ? s + (x.to === accId ? x.a : 0) - (x.acc === accId ? x.a : 0) : s, +a.st || 0); }
 const limitsFor = k => bMonths[k] || budgets;
 /* limits are shared: spending is always counted for both people together; '_total' is the whole month */
-const limName = c => c === '_total' ? 'Усі витрати за місяць' : catName(c), limIcon = c => c === '_total' ? '💰' : icon(c);
+const limName = c => c === '_total' ? 'Усі витрати за місяць' : catName(c), limIcon = c => icoE(c === '_total' ? '💰' : icon(c), 'sm');
 function limits(k) {
   const isCur = k === curM(), day = isCur ? +today().slice(8) : daysIn(k), lim = limitsFor(k);
   const l = inPer(all(), k, 'm'), ml = S.who === 'all' ? null : inPer(mine(), k, 'm');
@@ -421,7 +434,6 @@ function rHeader() {
   { const AL = aliases(); if (AL[S.who]) S.who = AL[S.who]; }
   const per = ['rec', 'st', 'bud'].includes(S.tab) || (S.tab === 'acc' && !S.acc);
   $('mLabel').textContent = !per ? TITLES[S.tab] : allMode() ? 'За весь час' : yearMode() ? S.month.slice(0, 4) : MON[+S.month.slice(5) - 1] + ' ' + S.month.slice(0, 4);
-  $('todayL').textContent = today().slice(8) + '.' + today().slice(5, 7);
   $('back').hidden = !canBack();
   ['prevM', 'nextM'].forEach(i => $(i).hidden = !per || allMode());
   const opts = [['all', 'Разом']].concat(whoIds().map(i => [i, whoName(i)]));
@@ -453,11 +465,11 @@ function render(force) {
 function setView(h) { const a = document.activeElement, keepQ = a && a.id === 'q', pos = keepQ ? a.selectionStart : 0; $('view').innerHTML = h; if (keepQ && $('q')) { $('q').focus(); try { $('q').setSelectionRange(pos, pos); } catch (e) {} } }
 function txRow(x) {
   const ph = phsOf(x).length, tr = x.t === 'tr';
-  const left = tr ? `<b>Переказ</b><span>${esc(accN(x.acc))} → ${esc(accN(x.to))}</span>` : `<b>${esc(icon(x.c))} ${esc(topN(x.c))}</b><span>${esc(subN(x.c))}</span>`;
+  const left = tr ? `<b>Переказ</b><span>${esc(accN(x.acc))} → ${esc(accN(x.to))}</span>` : `<b>${esc(topN(x.c))}</b><span>${esc(subN(x.c))}</span>`;
   const orig = x.cur && x.cur !== 'PLN' && x.oa ? `<small>${esc(num(x.oa, 1) + ' ' + x.cur)}${x.rate ? ' · ' + esc(String(x.rate).replace('.', ',')) : ''}</small>` : '';
   const dot = S.who === 'all' && whoIds().length > 1 ? `<i class="dot" style="background:${esc(whoCol(x.who))}"></i>` : '';
   const sub = tr ? `${esc(accN(x.acc))} → ${esc(accN(x.to))}` : esc(subN(x.c) || topN(x.c));
-  return `<button class="tx" data-e="${esc(x.id)}"><span class="ic">${tr ? '⇄' : esc(icon(x.c))}</span><span class="m"><b>${esc(x.n || (tr ? 'Переказ' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${sub}${tr ? '' : ' · ' + esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
+  return `<button class="tx" data-e="${esc(x.id)}"><span class="ic">${icoE(tr ? '⇄' : icon(x.c), 'sm')}</span><span class="m"><b>${esc(x.n || (tr ? 'Переказ' : subN(x.c) || topN(x.c)))}${x.m ? `<em>${esc(x.m)}</em>` : ''}</b><span>${dot}${sub}${tr ? '' : ' · ' + esc(accN(x.acc))}${ph ? I.img + (ph > 1 ? ph : '') : ''}</span></span><span class="a ${x.t === 'i' ? 'inc' : tr ? '' : 'exp'}">${num(x.a, 1)}${orig}</span></button>`;
 }
 function split(L) {
   if (S.who !== 'all' || whoIds().length < 2) return '';
@@ -494,7 +506,7 @@ function rRec() {
     for (let i = 0; i < weeks * 7; i++) { const d = new Date(y, m, 1 - off + i), k = ds(d), r = map[k];
       cells += `<button data-day="${k}" class="${d.getMonth() !== m ? 'o' : ''} ${k === today() ? 't' : ''}" aria-pressed="${S.day === k}"><span class="dn">${d.getDate()}</span><span>${r && r.i ? `<span class="v inc">${num(r.i, 1).replace(/ /g, "\u2009")}</span>` : ''}${r && r.e ? `<span class="v exp">${num(r.e, 1).replace(/ /g, "\u2009")}</span>` : ''}</span></button>`; }
     h += `<div class="cal">${cells}</div>`;
-    h += S.day && S.day.startsWith(S.month) ? (dayBlocks(l.filter(x => x.d === S.day)) || '<p class="muted" style="margin-top:14px">Цього дня записів немає.</p>') : '<p class="muted">Виберіть день.</p>';
+    h += S.day && S.day.startsWith(S.month) ? (dayBlocks(l.filter(x => x.d === S.day)) || '<p class="muted" style="margin-top:14px">Цього дня записів немає.</p>') : '';
   }
   if (S.sub === 'mon') {
     const y = S.month.slice(0, 4), yl = inPer(mine(), S.month, 'y');
@@ -513,7 +525,7 @@ function rRec() {
     const ba = {}; l.filter(x => x.t === 'e').forEach(x => ba[x.acc] = (ba[x.acc] || 0) + x.a);
     h += `<h2>Рахунки</h2><div class="box">${Object.entries(ba).map(([a, v]) => `<div class="lr"><div class="h"><span>${esc(accN(a))}</span><b>${zl(v, 1)}</b></div><div class="bar"><i style="width:${v / e * 100}%;background:var(--exp)"></i></div></div>`).join('') || '<p class="muted">—</p>'}</div>`;
     const bc = Object.entries(byCat(l, 'e', true)).sort((a, b) => b[1] - a[1]);
-    h += `<h2>Категорії</h2><div class="box">${bc.map(([c, v]) => `<button class="lr" data-drill="${esc(c)}"><div class="h"><span>${esc(icon(c))} ${esc(topN(c))}</span><b>${zl(v, 1)}</b></div><div class="bar"><i style="width:${v / bc[0][1] * 100}%;background:${COL[c] || 'var(--exp)'}"></i></div></button>`).join('') || '<p class="muted">—</p>'}</div>`;
+    h += `<h2>Категорії</h2><div class="box">${bc.map(([c, v]) => `<button class="lr" data-drill="${esc(c)}"><div class="h"><span>${ico(c, 'sm')} ${esc(topN(c))}</span><b>${zl(v, 1)}</b></div><div class="bar"><i style="width:${v / bc[0][1] * 100}%;background:${COL[c] || 'var(--exp)'}"></i></div></button>`).join('') || '<p class="muted">—</p>'}</div>`;
     h += `<p><button class="btn g s" id="csv">Скопіювати місяць як таблицю</button></p>`;
   }
   setView(h);
@@ -530,7 +542,7 @@ function rSt() {
   let h = `<div class="seg"><button data-stt="e" aria-pressed="${S.st === 'e'}">Витрати ${num(tot(l, 'e'))}</button><button data-stt="i" aria-pressed="${S.st === 'i'}">Дохід ${num(tot(l, 'i'))}</button></div>`;
   if (S.drill) {
     const c = S.drill, cl = l.filter(x => x.t === S.st && topOf(x.c) === c), total = tot(cl, S.st);
-    h += `<h2 style="margin-top:6px">${esc(icon(c))} ${esc(topN(c))} · ${zl(total, 1)}</h2>`;
+    h += `<h2 style="margin-top:6px;display:flex;align-items:center;gap:10px">${ico(c)} ${esc(topN(c))} · ${zl(total, 1)}</h2>`;
     if (S.drillSub) {
       const sl = cl.filter(x => x.c === S.drillSub);
       h += `<h3 style="margin-top:0">${esc(subN(S.drillSub) || 'Без підкатегорії')} · ${zl(tot(sl, S.st), 1)}</h3>${dayBlocks(sl)}`;
@@ -543,21 +555,21 @@ function rSt() {
   }
   const ents = Object.entries(byCat(l, S.st, true)).sort((a, b) => b[1] - a[1]), total = tot(l, S.st);
   if (!ents.length) { setView(h + `<div class="empty"><b>Немає ${S.st === 'e' ? 'витрат' : 'доходів'} за цей період</b></div>`); return; }
-  h += ents.map(([c, v]) => `<button class="cr" data-drill="${esc(c)}"><span class="pc" style="background:${COL[c]}">${Math.round(v / total * 100)}%</span><span class="nm">${esc(icon(c))} ${esc(topN(c))}</span><span class="a">${num(v, 1)}</span></button>`).join('');
+  h += ents.map(([c, v]) => `<button class="cr" data-drill="${esc(c)}">${ico(c)}<span class="nm">${esc(topN(c))}<span class="pct">${Math.round(v / total * 100)}%</span></span><span class="a">${num(v, 1)}</span><span class="sb"><i style="width:${Math.max(2, v / ents[0][1] * 100)}%"></i></span></button>`).join('');
   setView(h);
 }
 function rBud() {
   $('subt').innerHTML = '';
   const k = S.month, l = inPer(mine(), k, 'm'), L = limits(k), isCur = k === curM();
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Ліміти: ${MON[+k.slice(5) - 1].toLowerCase()}</h2><button class="btn g s" id="editLim">Змінити</button></div>`;
-  h += `<p class="muted" style="margin:-4px 0 8px">${bMonths[k] ? 'Ліміти цього місяця' : 'Ліміти для всіх місяців'}, спільні на двох${S.who !== 'all' ? `. «З них» показує, скільки припадає на: ${esc(whoName(S.who))}` : ''}. Рядок відкриває деталі.</p>`;
-  h += L.length ? `<div class="box">${L.map(x => `<button class="lr${x.c === '_total' ? ' tl' : ''}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"`}><div class="h"><span>${esc(limIcon(x.c))} ${esc(limName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">Прогноз до кінця місяця ${zl(x.proj)}</span>${x.rest != null ? ` (зазвичай після ${+today().slice(8)} числа ще ~${zl(x.rest)})` : ''}` : `Лишилось ${zl(x.l - x.s)}${isCur && x.rest >= 1 ? ` · до кінця місяця зазвичай ще ~${zl(x.rest)}` : ''}`}${x.sm ? ` · з них ${esc(whoName(S.who))}: ${zl(x.sm)}` : ''}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
+  if (bMonths[k]) h += `<p class="muted" style="margin:-4px 0 8px">Свої ліміти на цей місяць</p>`;
+  h += L.length ? `<div class="box">${L.map(x => `<button class="lr${x.c === '_total' ? ' tl' : ''}" ${x.c === '_total' ? 'data-go="e"' : `data-drill="${esc(topOf(x.c))}"`}><div class="h"><span>${limIcon(x.c)} ${esc(limName(x.c))}</span><b>${num(x.s)} / ${num(x.l)}</b></div><div class="bar">${isCur ? `<i class="p" style="width:${Math.min(100, x.proj / x.l * 100)}%"></i>` : ''}<i class="${x.st === 'over' ? 'o' : x.st === 'warn' ? 'w' : ''}" style="width:${Math.min(100, x.s / x.l * 100)}%"></i></div><small>${x.st === 'over' ? `<span class="exp">Перевищено на ${zl(x.s - x.l)}</span>` : x.st === 'warn' ? `<span style="color:var(--warn)">Прогноз до кінця місяця ${zl(x.proj)}</span>${x.rest != null ? ` (зазвичай після ${+today().slice(8)} числа ще ~${zl(x.rest)})` : ''}` : `Лишилось ${zl(x.l - x.s)}${isCur && x.rest >= 1 ? ` · до кінця місяця зазвичай ще ~${zl(x.rest)}` : ''}`}${x.sm ? ` · з них ${esc(whoName(S.who))}: ${zl(x.sm)}` : ''}</small></button>`).join('')}</div>` : `<div class="box"><p>Лімітів ще немає. Натисніть «Змінити», щоб задати суму на місяць для будь-якої категорії.</p></div>`;
   const ex = tot(l, 'e');
   const pw = {}, lb = inPer(all(), k, 'm'), exb = tot(lb, 'e'); lb.filter(x => x.t === 'e').forEach(x => pw[x.who] = (pw[x.who] || 0) + x.a);
-  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><p class="muted" style="margin:-6px 0 8px">Витрати кожного за ${MON[+k.slice(5) - 1].toLowerCase()}.</p><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / exb * 100)}%</b></div><div class="bar"><i style="width:${v / exb * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
+  if (Object.keys(pw).length > 1) h += `<h3>Хто скільки</h3><div class="box">${Object.entries(pw).map(([w, v]) => `<button class="lr" data-pw="${esc(w)}"><div class="h"><span><i class="dot" style="background:${esc(whoCol(w))}"></i> ${esc(whoName(w))}</span><b>${zl(v)} · ${Math.round(v / exb * 100)}%</b></div><div class="bar"><i style="width:${v / exb * 100}%;background:${esc(whoCol(w))}"></i></div></button>`).join('')}</div>`;
   const rk = 'v2_' + k, rep = reports[rk];
-  h += `<h3>Висновок і поради від Claude</h3>`;
-  h += rep ? `<div class="ai" id="aiT"></div><p class="muted">Від ${esc(new Date(rep.ts).toLocaleDateString('uk-UA'))} · <button class="lnk" id="aiGo">оновити</button></p>` : sample ? `<div class="ai">${aiBusy ? 'Claude аналізує місяць…' : isCur ? 'Місяць ще триває, можна отримати проміжний аналіз.' : 'Готую аналіз…'}</div>${aiBusy ? '' : '<p><button class="btn a" id="aiGo">Отримати аналіз</button></p>'}` : '<p class="muted">Текстовий аналіз недоступний у цьому перегляді.</p>';
+  h += `<h3 style="display:flex;align-items:center">Розбір місяця${rep ? `<span class="muted" style="margin-left:auto;font-weight:400;font-size:13px">${esc(new Date(rep.ts).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' }))}</span><button class="ib" id="aiGo" aria-label="Оновити розбір" style="width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>` : ''}</h3>`;
+  h += rep ? `<div class="ai" id="aiT"></div>` : sample ? `<div class="ai">${aiBusy ? 'Аналізую місяць…' : isCur ? 'Місяць ще триває, можна отримати проміжний аналіз.' : 'Готую аналіз…'}</div>${aiBusy ? '' : '<p><button class="btn a" id="aiGo">Розібрати місяць</button></p>'}` : '<p class="muted">Текстовий аналіз недоступний у цьому перегляді.</p>';
   setView(h);
   if (rep) $('aiT').textContent = rep.text;
   if (!rep && sample && !isCur && !aiBusy && l.length && !autoTried.has(rk)) { autoTried.add(rk); runAi(k); }
@@ -628,7 +640,7 @@ function rAcc() {
     const W = 340, H = 150, gw = W / Math.max(rows.length, 1), bw = Math.min(14, gw * .34), sc = v => v / mx * (H - 24);
     const over = rows.filter(r => r[3] > r[2]).length;
     let svg = `<svg viewBox="0 0 ${W} ${H + 16}" class="ymc" role="img" aria-label="Доходи й витрати по місяцях ${y}">` + rows.map(([k, i, inc, e], j) => { const x = j * gw + gw / 2; return `<a href="#" data-month="${k}"><rect x="${x - gw / 2}" y="0" width="${gw}" height="${H + 16}" fill="transparent"/><rect x="${x - bw - 1}" y="${H - sc(inc)}" width="${bw}" height="${Math.max(sc(inc), inc ? 1.5 : 0)}" rx="2" fill="var(--inc)"/><rect x="${x + 1}" y="${H - sc(e)}" width="${bw}" height="${Math.max(sc(e), e ? 1.5 : 0)}" rx="2" fill="var(--exp)"/><text x="${x}" y="${H + 13}" text-anchor="middle" font-size="10" fill="${e > inc ? 'var(--exp)' : 'var(--inc)'}">${MON[i - 1].slice(0, 3)}</text></a>`; }).join('') + `<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/></svg>`;
-    let h = `<div class="box ymb"><div class="lg"><span><i style="background:var(--inc)"></i>Доходи</span><span><i style="background:var(--exp)"></i>Витрати</span></div>${svg}<p class="muted" style="margin:6px 0 0">${over ? `Витрати перевищили доходи в ${over} з ${rows.length} міс. (помаранчеві)` : 'Доходи покривали витрати щомісяця'}. Стовпчик або рядок відкриває записи місяця.</p></div><div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
+    let h = `<div class="box ymb"><div class="lg"><span><i style="background:var(--inc)"></i>Доходи</span><span><i style="background:var(--exp)"></i>Витрати</span></div>${svg}<p class="muted" style="margin:6px 0 0">${over ? `Витрати більші за доходи: ${over} з ${rows.length} міс.` : 'Доходи покривали витрати щомісяця'}</p></div><div class="ym"><div class="yh"><span></span><span class="inc">Доходи</span><span class="exp">Витрати</span><span>Різниця</span></div>`;
     h += rows.slice().reverse().map(([k, i, inc, e]) => `<button class="yr" data-month="${k}"><b>${MON[i - 1].slice(0, 3)}</b><span class="inc">${num(inc, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(e, 1).replace(/ /g, '\u2009')}</span><span class="${inc - e < 0 ? 'neg' : 'pos'}">${num(inc - e, 1).replace(/ /g, '\u2009')}</span><div class="yb"><i class="bi" style="width:${inc / mx * 100}%"></i><i class="be" style="width:${e / mx * 100}%"></i></div></button>`).join('');
     h += `<div class="yr yt"><b>${y}</b><span class="inc">${num(ti, 1).replace(/ /g, '\u2009')}</span><span class="exp">${num(te, 1).replace(/ /g, '\u2009')}</span><span class="${ti - te < 0 ? 'neg' : 'pos'}">${num(ti - te, 1).replace(/ /g, '\u2009')}</span></div></div>`;
     if (!rows.length) h = '<div class="empty"><b>За цей рік записів немає</b></div>';
@@ -636,32 +648,34 @@ function rAcc() {
   }
   const L = inPer(mine(), S.month, S.accPer), inc = tot(L, 'i'), exp = tot(L, 'e'), st = S.accPer === 'a' ? ACCS.reduce((s, a) => s + (+a.st || 0), 0) : 0;
   const pl = S.accPer === 'm' ? 'за ' + MON[+S.month.slice(5) - 1].toLowerCase() : S.accPer === 'y' ? 'за ' + S.month.slice(0, 4) + ' рік' : 'за весь час';
-  let h = `<div class="kp kpb"><button data-go="i"><span>Доходи</span><b class="inc">${num(inc, 1)}</b><small>по категоріях ›</small></button><button data-go="e"><span>Витрати</span><b class="exp">${num(exp, 1)}</b><small>по категоріях ›</small></button><button data-go="net"><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b><small>графік по місяцях ›</small></button></div>`;
+  let h = `<div class="kp kpb"><button data-go="i"><span>Доходи</span><b class="inc">${num(inc, 1)}</b></button><button data-go="e"><span>Витрати</span><b class="exp">${num(exp, 1)}</b></button><button data-go="net"><span>Разом</span><b class="${inc - exp + st < 0 ? 'neg' : 'pos'}">${num(inc - exp + st, 1)}</b></button></div>`;
   h += Object.entries(groups).map(([g, as]) => `<div class="acg"><span>${esc(g)}</span><span>${zl(as.reduce((s, a) => s + a.b, 0), 1)}</span></div>${as.map(a => `<button class="ac" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b class="${a.b < 0 ? 'neg' : 'pos'}">${zl(a.b, 1)}</b></button>`).join('')}`).join('');
-  h += `<p class="muted" style="margin-top:14px">Баланс рахунку рахується за весь час: початкова сума + доходи − витрати ± перекази. Початкову суму задайте в «Керувати рахунками».</p><p><button class="btn g s" id="accEdit">Керувати рахунками</button></p>`;
+  h += `<p style="margin-top:14px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><button class="btn g s" id="accEdit">Керувати рахунками</button><details class="info"><summary aria-label="Як рахується баланс">i</summary><p>Баланс рахунку = початкова сума + доходи − витрати ± перекази, за весь час.</p></details></p>`;
   setView(h);
 }
-function acctBox() {
+function acctDetails() {
   const nm = (meInfo && meInfo.name) || (profs[me] && profs[me].name) || '', em = meInfo && meInfo.email;
-  let h = `<h2 style="margin-top:6px">Акаунт на цьому пристрої</h2><div class="box acct">`;
-  if (!me) return h + `<p><b>Вхід у Claude не виконано</b></p><p class="muted">Застосунок відкрито без акаунта (або за публічним посиланням), тому записувати не можна. Останній вибір людини пам'ятається тільки на цьому телефоні. Увійдіть у Claude тим акаунтом, з яким з вами поділились застосунком.</p></div>`;
-  h += `<div class="ar"><span class="muted">Увійшли як</span><b>${esc(nm || whoName(me))}</b>${em ? `<small>${esc(em)}</small>` : ''}</div>`;
-  h += `<div class="ar"><span class="muted">Права</span>${canWrite ? '<b>Можна додавати й редагувати записи</b>' : '<b style="color:var(--exp)">Тільки перегляд</b><small>Власник має відкрити вам доступ: «Поділитися» › ваша пошта › роль Contributor або Editor.</small>'}</div>`;
+  if (!me) return `<div class="box acct"><p><b>Вхід у Claude не виконано</b></p><p class="muted">Без акаунта записувати не можна. Увійдіть у Claude тим акаунтом, з яким з вами поділились застосунком.</p></div>`;
+  let h = `<div class="box acct"><div class="ar"><span class="muted">Акаунт Claude</span><b>${esc(nm || whoName(me))}</b>${em ? `<small>${esc(em)}</small>` : ''}</div>`;
+  h += `<div class="ar"><span class="muted">Доступ</span>${canWrite ? '<b>Редагування</b>' : '<b style="color:var(--exp)">Тільки перегляд</b><small>Власник має дати вам роль Contributor або Editor у «Поділитися».</small>'}</div>`;
   const opts = [me].concat(me !== ownerId ? unclaimed() : []);
-  h += `<div class="ar"><span class="muted">Цей акаунт — це</span><div class="chips">${opts.map(id => `<button ${id === me ? 'aria-pressed="true" disabled' : `data-claim="${esc(id)}"`}><i class="dot" style="background:${esc(whoCol(id))}"></i>${esc(id === me ? whoName(me) : people[id].nick)}</button>`).join('')}</div></div>`;
-  h += `<p class="muted" style="margin:10px 0 0">Відкривається з останнім вибором: <b>${esc(S.who === 'all' ? 'Разом' : whoName(S.who))}</b>. На цю людину й пишуться нові записи.</p></div>`;
+  h += `<div class="ar"><span class="muted">Хто я</span><div class="chips">${opts.map(id => `<button ${id === me ? 'aria-pressed="true" disabled' : `data-claim="${esc(id)}"`}><i class="dot" style="background:${esc(whoCol(id))}"></i>${esc(id === me ? whoName(me) : people[id].nick)}</button>`).join('')}</div></div></div>`;
   return h;
+}
+function acctBox() {
+  if (!me) return `<div class="menu" style="margin-top:6px"><button data-m="acct"><span class="who"><i class="dot" style="background:var(--mut)"></i>Вхід не виконано</span><span style="color:var(--exp)">тільки перегляд ›</span></button></div>`;
+  return `<div class="menu" style="margin-top:6px"><button data-m="acct"><span class="who"><i class="dot" style="background:${esc(whoCol(me))}"></i>${esc(whoName(me))}</span><span${canWrite ? '' : ' style="color:var(--exp)"'}>${canWrite ? 'редагування' : 'тільки перегляд'} ›</span></button></div>`;
 }
 function rMore() {
   $('subt').innerHTML = '';
-  setView(acctBox() + `<div class="menu" style="margin-top:8px">
+  setView(acctBox() + `<div class="menu">
    <button data-m="prof">Моє ім'я і колір <span>${esc(people[me] && people[me].nick || 'не вказано')}</span></button>
    <button data-m="cats">Категорії та підкатегорії <span>${CATS.filter(c => !c.hid).length}</span></button>
    <button data-m="accs">Рахунки <span>${ACCS.length}</span></button>
    <button id="editLim">Ліміти <span>${Object.keys(budgets).length}</span></button>
-   <button data-m="rates">Курси валют <span>UAH, USD, EUR</span></button></div>
-   <h2>Іконка на екрані телефону</h2><div class="howto"><b>iPhone</b><ol><li>Відкрийте посилання на застосунок у Safari і увійдіть у claude.ai.</li><li>Кнопка «Поділитися» (квадрат зі стрілкою) › «На екран „Додому“» › «Додати».</li></ol><b>Android</b><ol><li>Відкрийте посилання в Chrome і увійдіть у claude.ai.</li><li>Меню ⋮ › «Додати на головний екран».</li></ol></div>
-   <h2>Як підключити другу людину</h2><div class="howto"><p style="margin:0 0 10px"><claude-share></claude-share></p>Додайте її пошту з роллю Contributor або Editor. Кожен пише записи під своїм ім'ям, «Разом» показує обох.</div>`);
+   <button data-m="rates">Курси валют <span>UAH, USD, EUR</span></button>
+   <button data-m="phone">Іконка на екрані телефону <span>›</span></button>
+   <button data-m="share">Друга людина <span>›</span></button></div>`);
 }
 
 /* ---------- entry sheet ---------- */
@@ -681,12 +695,12 @@ function drawEdit() {
    <div class="seg">${[['e', 'Витрата'], ['i', 'Дохід'], ['tr', 'Переказ']].map(([k, n]) => `<button data-et="${k}" aria-pressed="${e.t === k}">${n}</button>`).join('')}</div>
    <div class="amt"><div class="f"><label for="eA">Сума</label><input id="eA" inputmode="decimal" value="${esc(fmtA(e.cur && e.cur !== 'PLN' && e.oa ? e.oa : e.a))}" placeholder="0,00"></div><div class="f"><label for="eCur">Валюта</label><select id="eCur">${['PLN', 'UAH', 'USD', 'EUR'].concat(e.cur && !['PLN', 'UAH', 'USD', 'EUR'].includes(e.cur) ? [e.cur] : []).map(c => `<option${(e.cur || 'PLN') === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
    ${e.cur && e.cur !== 'PLN' ? `<div class="f"><label for="eR">Курс 1 ${esc(e.cur)} у злотих · <span id="eRs" style="opacity:.8"></span></label><div class="nr"><input id="eR" inputmode="decimal" value="${esc(fmtR(e.rate))}"><b id="eRz" style="white-space:nowrap"></b></div></div>` : ''}
-   ${tr ? '' : `<div class="f"><span class="l">Категорія</span><button class="pickb" id="pk">${e.c ? `<span style="font-size:20px">${esc(icon(e.c))}</span><span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ' › ' + esc(subN(e.c)) : ''}</span>` : '<span class="ph">Оберіть категорію</span>'}<span class="chev">${pickOpen ? '▴' : '▾'}</span></button>${pickOpen ? pickerHtml() : ''}</div>
-   <div class="f"><label for="eN">${e.t === 'i' ? 'Від кого / звідки' : 'Магазин або назва'}</label><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Наприклад, робота' : 'Biedronka, Orlen, Netflix…'}" autocomplete="off"><div id="sugA"></div></div>`}
+   ${tr ? '' : `<div class="f"><span class="l">Категорія</span><button class="pickb" id="pk">${e.c ? `${ico(e.c)}<span><b>${esc(topN(e.c))}</b>${subN(e.c) ? ' › ' + esc(subN(e.c)) : ''}</span>` : '<span class="ph">Категорія</span>'}<span class="chev">${pickOpen ? '▴' : '▾'}</span></button>${pickOpen ? pickerHtml() : ''}</div>
+   <div class="f"><label for="eN">${e.t === 'i' ? 'Від кого / звідки' : 'Магазин або назва'}</label><input id="eN" value="${esc(e.n)}" placeholder="${e.t === 'i' ? 'Звідки' : 'Магазин'}" autocomplete="off"><div id="sugA"></div></div>`}
    <div class="two"><div class="f"><label for="eD">Дата</label><input id="eD" type="date" value="${esc(e.d)}"></div><div class="f"><label for="eW">Чия</label><select id="eW">${whoIds().map(i => `<option value="${esc(i)}"${i === e.who ? ' selected' : ''}>${esc(whoName(i))}</option>`).join('')}</select></div></div>
    <div class="f inl"><span class="l">${tr ? 'З рахунку' : 'Рахунок'}</span>${accChips('ea', e.acc)}</div>
    ${tr ? `<div class="f inl"><span class="l">На рахунок</span>${accChips('eto', e.to)}</div>` : ''}
-   <div class="f"><label for="eM">Нотатка і фото чеку</label><div class="nr"><input id="eM" value="${esc(e.m)}" placeholder="Що саме, для кого…">${assets ? `<label class="addph" for="phIn" title="Додати фото чеку" aria-label="Додати фото чеку">${I.cam}Фото</label>` : ''}</div><div class="phs">${e.phs.map((p, i) => `<div class="p"><img src="/_blob/${encodeURIComponent(p)}" alt="Фото" data-lb="${esc(p)}"><button data-phx="${i}" aria-label="Прибрати фото">×</button></div>`).join('')}${e.upl ? '<div class="addph"><div class="spin" style="width:22px;height:22px;margin:0;border-width:3px"></div></div>' : ''}</div></div>
+   <div class="f"><label for="eM">Нотатка і фото чеку</label><div class="nr"><input id="eM" value="${esc(e.m)}" placeholder="Нотатка">${assets ? `<label class="addph" for="phIn" title="Додати фото чеку" aria-label="Додати фото чеку">${I.cam}Фото</label>` : ''}</div><div class="phs">${e.phs.map((p, i) => `<div class="p"><img src="/_blob/${encodeURIComponent(p)}" alt="Фото" data-lb="${esc(p)}"><button data-phx="${i}" aria-label="Прибрати фото">×</button></div>`).join('')}${e.upl ? '<div class="addph"><div class="spin" style="width:22px;height:22px;margin:0;border-width:3px"></div></div>' : ''}</div></div>
    <div class="acts"><button class="btn a" id="eSave">Зберегти</button>${e.id ? `<button class="btn g" id="eDup">Копія</button><button class="btn r" id="eDel">Видалити</button>` : ''}</div></div>`;
   rateLine();
 }
@@ -694,9 +708,9 @@ function pickerHtml() {
   const cur = rc && rcPick >= 0 ? rc.rows[rcPick].c : ed ? ed.c : '', t = ed && ed.t === 'i' ? 'i' : 'e';
   if (pickTop && TOP[pickTop]) {
     const c = TOP[pickTop];
-    return `<button class="back" data-pt="">${I.back} Усі категорії</button><div class="tiles"><button data-pc="${esc(c.id)}" aria-pressed="${cur === c.id}"><span class="e">${esc(c.ic || '')}</span>${esc(c.n)}<small class="muted">загалом</small></button>${c.s.filter(s => !s.hid).map(s => `<button data-pc="${esc(s.id)}" aria-pressed="${cur === s.id}">${esc(s.n)}</button>`).join('')}<button class="add" data-addsub="${esc(c.id)}">+ Підкатегорія</button></div>`;
+    return `<button class="back" data-pt="">${I.back} Усі категорії</button><div class="tiles"><button data-pc="${esc(c.id)}" aria-pressed="${cur === c.id}">${icoE(c.ic, 'lg')}${esc(c.n)}<small class="muted">загалом</small></button>${c.s.filter(s => !s.hid).map(s => `<button data-pc="${esc(s.id)}" aria-pressed="${cur === s.id}">${esc(s.n)}</button>`).join('')}<button class="add" data-addsub="${esc(c.id)}">+ Підкатегорія</button></div>`;
   }
-  return `<div class="tiles">${CATS.filter(c => c.t === t && !c.hid).map(c => `<button data-pt="${esc(c.id)}" aria-pressed="${!!cur && topOf(cur) === c.id}"><span class="e">${esc(c.ic || '•')}</span>${esc(c.n)}</button>`).join('')}<button class="add" data-addcat="${t}">+ Категорія</button></div>`;
+  return `<div class="tiles">${CATS.filter(c => c.t === t && !c.hid).map(c => `<button data-pt="${esc(c.id)}" aria-pressed="${!!cur && topOf(cur) === c.id}">${icoE(c.ic, 'lg')}${esc(c.n)}</button>`).join('')}<button class="add" data-addcat="${t}">+ Категорія</button></div>`;
 }
 function readEdit() {
   if (!ed || !$('eA')) return;
@@ -768,12 +782,15 @@ function openForm(kind, arg) { ed = null; rc = null; form = { kind, arg }; drawF
 function drawForm() {
   const k = form.kind; let h = '';
   const head = t => `<div class="shh"><h2>${t}</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div>`;
+  if (k === 'acct') h = head('Акаунт') + acctDetails();
+  if (k === 'phone') h = head('Іконка на екрані') + `<div class="howto"><b>iPhone</b><ol><li>Відкрийте посилання на застосунок у Safari і увійдіть у claude.ai.</li><li>«Поділитися» › «На екран „Додому“» › «Додати».</li></ol><b>Android</b><ol><li>Відкрийте посилання в Chrome і увійдіть у claude.ai.</li><li>Меню ⋮ › «Додати на головний екран».</li></ol></div>`;
+  if (k === 'share') h = head('Друга людина') + `<div class="howto"><p style="margin:0 0 10px"><claude-share></claude-share></p>Додайте її пошту з роллю Contributor або Editor. Кожен пише записи під своїм ім'ям, «Разом» показує обох.</div>`;
   if (k === 'prof') h = head("Моє ім'я") + `<div class="f"><label for="nick">Як вас підписувати</label><input id="nick" value="${esc(people[me] && people[me].nick || '')}" placeholder="Наприклад, Славік"></div><div class="f"><span class="l">Ваш колір (ним позначаються ваші записи в «Разом»)</span><div class="cols">${PCOL.map(c => { const by = whoIds().find(i => i !== me && whoCol(i) === c); return `<button data-pcol="${c}" aria-pressed="${whoCol(me) === c}" aria-label="${by ? 'Колір зайнятий: ' + esc(whoName(by)) : 'Колір'}" ${by ? 'disabled title="Зайнятий: ' + esc(whoName(by)) + '"' : ''} style="background:${c}">${whoCol(me) === c ? '✓' : ''}</button>`; }).join('')}</div></div><div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
   if (k === 'rates') h = head('Курси до злотого') + ['UAH', 'USD', 'EUR'].map(c => `<div class="f"><label for="r_${c}">1 ${c} = … zł</label><input id="r_${c}" inputmode="decimal" value="${rates[c]}"></div>`).join('') + `<div class="acts"><button class="btn a" id="fSave">Зберегти</button></div>`;
   if (k === 'lims') { const m = limMonth(), base = (form.arg || '').replace('?', '') || S.month, src = m ? (bMonths[m] || budgets) : budgets;
-    h = head('Ліміти') + `<div class="seg"><button data-lm="" aria-pressed="${!m}">Усі місяці</button><button data-lm="${esc(base)}" aria-pressed="${!!m}">Тільки ${MON[+base.slice(5) - 1].toLowerCase()} ${base.slice(0, 4)}</button></div><p class="muted">${m ? (bMonths[m] ? 'Свої ліміти тільки на цей місяць. Інші місяці не змінюються.' : 'Зараз цей місяць бере загальні ліміти. Змініть суми й збережіть, і в нього будуть свої.') : 'Діють у кожному місяці, де не задано своїх.'} Суми в zł. Порожнє поле означає без ліміту.</p>${m && bMonths[m] ? '<p><button class="btn g s" id="limReset">Повернути загальні для цього місяця</button></p>' : ''}<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l__total"><b>💰 Усі витрати за місяць</b></label><input id="l__total" data-l="_total" inputmode="decimal" value="${src._total || ''}" style="text-align:right"></div>` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" value="${src[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" value="${src[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`; }
+    h = head('Ліміти') + `<div class="seg"><button data-lm="" aria-pressed="${!m}">Усі місяці</button><button data-lm="${esc(base)}" aria-pressed="${!!m}">Тільки ${MON[+base.slice(5) - 1].toLowerCase()} ${base.slice(0, 4)}</button></div>${m ? `<p class="muted">${bMonths[m] ? 'Свої ліміти на цей місяць.' : 'Зараз діють загальні. Збережіть, щоб цей місяць мав свої.'}</p>` : ''}${m && bMonths[m] ? '<p><button class="btn g s" id="limReset">Повернути загальні для цього місяця</button></p>' : ''}<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l__total"><b>Усі витрати за місяць, zł</b></label><input id="l__total" data-l="_total" inputmode="decimal" placeholder="—" value="${src._total || ''}" style="text-align:right"></div>` + CATS.filter(c => c.t === 'e' && !c.hid).map(c => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(c.id)}"><b>${esc(c.ic || '')} ${esc(c.n)}</b></label><input id="l_${esc(c.id)}" data-l="${esc(c.id)}" inputmode="decimal" placeholder="—" value="${src[c.id] || ''}" style="text-align:right"></div>${c.s.filter(s => !s.hid).map(s => `<div class="ce" style="grid-template-columns:minmax(0,1fr) 110px"><label for="l_${esc(s.id)}" style="padding-left:30px">${esc(s.n)}</label><input id="l_${esc(s.id)}" data-l="${esc(s.id)}" inputmode="decimal" placeholder="—" value="${src[s.id] || ''}" style="text-align:right"></div>`).join('')}`).join('') + `<div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn a" id="fSave">Зберегти ліміти</button></div>`; }
   if (k === 'cats') { const t = form.arg || 'e'; h = head('Категорії') + `<div class="seg"><button data-ct="e" aria-pressed="${t === 'e'}">Витрати</button><button data-ct="i" aria-pressed="${t === 'i'}">Доходи</button></div><p class="muted">Натисніть на категорію, щоб змінити назву, іконку, колір і підкатегорії. Стрілками міняйте порядок.</p>` +
-    CATS.map((c, i) => [c, i]).filter(([c]) => c.t === t).map(([c, i]) => `<div class="cl" style="${c.hid ? 'opacity:.45' : ''}"><span class="e">${esc(c.ic || '•')}</span><button class="nm" data-cedit="${esc(c.id)}">${esc(c.n)}<br><small class="muted">${c.s.filter(s => !s.hid).length} підкатегорій${c.hid ? ' · прихована' : ''}</small></button><button data-cup="${i}" aria-label="Вище">↑</button><button data-cdn="${i}" aria-label="Нижче">↓</button></div>`).join('') + `<div class="acts"><button class="btn a" data-addcat="${t}">+ Нова категорія</button></div>`; }
+    CATS.map((c, i) => [c, i]).filter(([c]) => c.t === t).map(([c, i]) => `<div class="cl" style="${c.hid ? 'opacity:.45' : ''}">${icoE(c.ic)}<button class="nm" data-cedit="${esc(c.id)}">${esc(c.n)}<br><small class="muted">${c.s.filter(s => !s.hid).length} підкатегорій${c.hid ? ' · прихована' : ''}</small></button><button data-cup="${i}" aria-label="Вище">↑</button><button data-cdn="${i}" aria-label="Нижче">↓</button></div>`).join('') + `<div class="acts"><button class="btn a" data-addcat="${t}">+ Нова категорія</button></div>`; }
   if (k === 'cat') { const c = TOP[form.arg]; h = `<div class="shh"><button class="ib" id="toCats" aria-label="Назад">${I.back}</button><h2>Категорія</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><div class="two" style="grid-template-columns:84px minmax(0,1fr)"><div class="f"><label for="cIc">Іконка</label><input id="cIc" value="${esc(c.ic || '')}" style="text-align:center;font-size:22px" maxlength="8"></div><div class="f"><label for="cN">Назва</label><input id="cN" value="${esc(c.n)}"></div></div>
      <h3>Підкатегорії</h3>${c.s.map((s, i) => `<div class="ce" style="${s.hid ? 'opacity:.45' : ''}"><input data-sn="${i}" value="${esc(s.n)}" aria-label="Назва підкатегорії"><button data-sup="${i}" aria-label="Вище">↑</button><button data-shid="${i}" aria-label="${s.hid ? 'Показати' : 'Прибрати'}">${s.hid ? '↺' : '×'}</button></div>`).join('')}
      <p><button class="btn g s" id="subAdd">+ Підкатегорія</button></p><p class="muted">Прибрана підкатегорія з записами ховається зі списків, але старі записи в ній лишаються.</p>
@@ -894,7 +911,7 @@ function drawRc() {
   $('sb').innerHTML = `<div class="shh"><h2>Чек</h2><button class="ib" id="sX" aria-label="Закрити">${I.x}</button></div><img class="prev" src="${r.purl}" data-lbu="${r.purl}" alt="Фото чеку — натисніть, щоб відкрити">` + (r.busy ? '<div class="spin"></div><p class="muted" style="text-align:center">Claude читає чек і розкладає покупки по категоріях…</p>' : `
    ${r.err ? `<p class="exp">${esc(r.err)}</p>` : ''}
    <div class="two"><div class="f"><label for="rS">Магазин</label><input id="rS" value="${esc(r.store)}"></div><div class="f"><label for="rD">Дата</label><input id="rD" type="date" value="${esc(r.d)}"></div></div>
-   ${r.rows.map((x, i) => `<div class="rc"><button class="pickb" data-rpk="${i}">${x.c ? `${esc(icon(x.c))} <span>${esc(subN(x.c) || topN(x.c))}</span>` : '<span class="ph">Категорія</span>'}</button><input data-ra="${i}" inputmode="decimal" value="${esc(fmtA(x.a))}" aria-label="Сума"><button class="ib" data-rx="${i}" aria-label="Прибрати">×</button>${x.it ? `<div class="it">${esc(x.it)}</div>` : ''}${rcPick === i ? `<div style="grid-column:1/-1">${pickerHtml()}</div>` : ''}</div>`).join('')}
+   ${r.rows.map((x, i) => `<div class="rc"><button class="pickb" data-rpk="${i}">${x.c ? `${ico(x.c, 'sm')} <span>${esc(subN(x.c) || topN(x.c))}</span>` : '<span class="ph">Категорія</span>'}</button><input data-ra="${i}" inputmode="decimal" value="${esc(fmtA(x.a))}" aria-label="Сума"><button class="ib" data-rx="${i}" aria-label="Прибрати">×</button>${x.it ? `<div class="it">${esc(x.it)}</div>` : ''}${rcPick === i ? `<div style="grid-column:1/-1">${pickerHtml()}</div>` : ''}</div>`).join('')}
    <p><button class="btn g s" id="rAdd">+ Рядок</button></p>
    <p><b id="rSum">Разом: ${num(s, 1)} ${esc(r.cur || 'PLN')}</b>${r.total && Math.abs(r.total - s) > 0.05 ? ` <span class="exp">на чеку ${esc(r.total)}</span>` : ''}</p>
    <div class="f"><label for="rW">Чия</label><select id="rW">${whoIds().map(i => `<option value="${esc(i)}"${i === r.who ? ' selected' : ''}>${esc(whoName(i))}</option>`).join('')}</select></div>
@@ -965,6 +982,7 @@ document.addEventListener('click', async ev => {
     return;
   }
   if (b.id === 'sX') { sheet.close(); return; }
+  if (D.claim) { const p0 = people[D.claim] || {}, d = { nick: p0.nick || '', color: p0.color || whoCol(me), alias: D.claim }; people[me] = d; cache = null; S.who = me; rememberWho(); sheet.close(); render(true); if (db && me) db.doc('people/' + me).set(d).catch(onErr); toast('Готово, записи тепер ваші'); return; }
   /* category picker (entry or receipt row) */
   if (D.pt !== undefined) { if (rc) readRc(); else readEdit(); pickTop = D.pt; const c = TOP[D.pt]; if (ed && !rc && c && !c.s.filter(s => !s.hid).length) { ed.c = c.id; pickOpen = false; } if (rc && c && !c.s.filter(s => !s.hid).length) { rc.rows[rcPick].c = c.id; rcPick = -1; } rc ? drawRc() : drawEdit(); return; }
   if (D.pc) { if (rc) { readRc(); rc.rows[rcPick].c = D.pc; rcPick = -1; drawRc(); return; } readEdit(); ed.c = D.pc; ed.autoC = false; pickOpen = false; drawEdit(); return; }

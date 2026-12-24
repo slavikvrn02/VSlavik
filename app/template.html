@@ -6,24 +6,22 @@
 <title>Наш бюджет</title>
 <meta name="claude:search" content="Спільний трекер витрат і доходів для двох людей, схожий на Money Manager. Записи по днях, календар, місяці, статистика з круговою діаграмою і підкатегоріями, рахунки, ліміти й місячний аналіз. Витрату можна додати коротким текстом або фото чеку, який Claude розбирає по категоріях.">
 <meta name="apple-mobile-web-app-title" content="Бюджет">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f7f7f5,#101113);--card:light-dark(#ffffff,#1a1b1f);--soft:light-dark(#f0f0ee,#23252a);
---ink:light-dark(#15171b,#ece7dc);--mut:light-dark(#6b6e75,#9a958b);--line:light-dark(#e8e8e5,#2a2c31);
+--bg:light-dark(#f7f7f5,#000000);--card:light-dark(#ffffff,#1c1c1e);--soft:light-dark(#f0f0ee,#2c2c2e);
+--ink:light-dark(#15171b,#ffffff);--mut:light-dark(#6b6e75,#8e8e93);--line:light-dark(#e8e8e5,#2c2c2e);
 --hd:#ffffff;--hdink:#15171b;--hdt:#15171b;--hdg:rgba(0,0,0,.045);--hdl:rgba(0,0,0,.08);--warnT:#b45309;--overT:#b4233c;
---gold:light-dark(#9a7b45,#e2c58e);
---bar:linear-gradient(90deg,light-dark(#2b2f36,#b8925a),light-dark(#5b616b,#e9cf9a));
---barW:linear-gradient(90deg,#c98a2e,#e9b85c);--barO:linear-gradient(90deg,#9f1d35,#d9475f);--acc:light-dark(#15171b,#e2c58e);--accT:light-dark(#ffffff,#16150f);--inc:light-dark(#1d7458,#7ccfac);--exp:light-dark(#a8482c,#eaa17c);--incA:light-dark(#4aa883,#3e9b78);--expA:light-dark(#d4825a,#b9643f);--incG:linear-gradient(90deg,var(--incA),var(--inc));--expG:linear-gradient(90deg,var(--expA),var(--exp));
+--gold:light-dark(#9a7b45,#8b8ef7);
+--bar:linear-gradient(90deg,light-dark(#2b2f36,#5e62e0),light-dark(#5b616b,#9a9cff));
+--barW:linear-gradient(90deg,#c98a2e,#e9b85c);--barO:linear-gradient(90deg,#9f1d35,#d9475f);--acc:light-dark(#15171b,#6f72f2);--accT:#ffffff;--inc:light-dark(#1a8f4c,#32d74b);--exp:light-dark(#d1302a,#ff453a);--incA:light-dark(#3fbf6f,#23a83a);--expA:light-dark(#f06a5f,#d6332b);--incG:linear-gradient(90deg,var(--incA),var(--inc));--expG:linear-gradient(90deg,var(--expA),var(--exp));
 --warn:#ffb020}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--hd:linear-gradient(180deg,#26241f 0%,#15140f 100%);--hdink:#efe6d2;--hdt:#e9cf9a;--hdg:rgba(255,255,255,.07);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}}
-:root[data-theme=dark]{--hd:linear-gradient(180deg,#26241f 0%,#15140f 100%);--hdink:#efe6d2;--hdt:#e9cf9a;--hdg:rgba(255,255,255,.07);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--hd:linear-gradient(180deg,#1c1c1e 0%,#000000 100%);--hdink:#ffffff;--hdt:#ffffff;--hdg:rgba(255,255,255,.08);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}}
+:root[data-theme=dark]{--hd:linear-gradient(180deg,#1c1c1e 0%,#000000 100%);--hdink:#ffffff;--hdt:#ffffff;--hdg:rgba(255,255,255,.08);--hdl:rgba(255,255,255,.12);--warnT:#f0c674;--overT:#ff8a9b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
-h2{font-family:Outfit,Inter,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+h2{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;font-size:18px;font-weight:600;margin:24px 0 10px;line-height:1.25}
 h3{font-size:16px;font-weight:600;margin:20px 0 6px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -41,7 +39,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:c
 .in{max-width:900px;margin:0 auto}
 header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--hdl);padding-top:max(4px,env(safe-area-inset-top));position:relative;z-index:6}
 .hr{display:flex;align-items:center;gap:2px;min-height:46px}
-.hr b{color:var(--hdt);letter-spacing:.2px;font:600 17px Outfit,sans-serif;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr b{color:var(--hdt);letter-spacing:.2px;font:600 17px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:inherit;flex:none;padding:0}
 @media (hover:hover){.ib:hover{background:rgba(127,127,127,.15)}}
 .ib svg{width:22px;height:22px}
@@ -51,7 +49,7 @@ header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--h
 .whm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:500}
 .whm button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.av,.avs button{font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2','Noto Sans Symbols',Inter,system-ui,sans-serif;font-variant-emoji:text}
+.av,.avs button{font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2','Noto Sans Symbols',-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;font-variant-emoji:text}
 .av{--c:#888;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:none;font-style:normal;font-size:12px;font-weight:700;line-height:1;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 38%,transparent)}
 .av.xs{width:16px;height:16px;font-size:9.5px}.av.lg{width:44px;height:44px;font-size:20px}
 .pf{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}.pfh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.pfh input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
@@ -63,7 +61,7 @@ header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--h
 .mo.mh{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:10px 0 6px;border-bottom:1px solid var(--line)}.mo.mh span{text-align:right}.mo.mh span:first-child{text-align:left}
 .sum{display:flex;align-items:center;justify-content:center;gap:0;width:100%;color:inherit;padding:0 4px 7px;font-size:14px;flex-wrap:wrap;row-gap:2px}.sum button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 3px;border-radius:8px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}.sum button:active{background:var(--hdg)}
 .sum span{opacity:.6;font-size:12.5px}.sum>button{white-space:nowrap}
-.sum b{font:600 14px Outfit,sans-serif;white-space:nowrap;letter-spacing:-.2px}
+.sum b{font:600 14px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;white-space:nowrap;letter-spacing:-.2px}
 .sum #limT{opacity:.8}
 .sum #limT{font-size:12px;margin-left:4px}.sum #limT.w{opacity:1;color:var(--overT);background:color-mix(in srgb,var(--overT) 13%,transparent);border-radius:99px;padding:2px 9px;font-weight:500}
 .app.lo main,.app.lo .comp,.app.lo #fab{display:none!important}.app.lo header,.app.lo header>.pad{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;box-sizing:border-box}.app.lo .lim{flex:1;min-height:0;display:flex;flex-direction:column}.app.lo .lim>.l{flex:0 1 50px;min-height:32px}@media (max-height:900px){.app.lo .lim>.l{font-size:13.5px;line-height:16px;padding-block:2px}}
@@ -88,7 +86,7 @@ header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--h
 .rb svg{width:22px;height:22px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .dh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
-.dh .d{font:700 21px Outfit,sans-serif}
+.dh .d{font:700 21px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif}
 .dh .w{font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;color:var(--mut)}
 .dh .w.we{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
 .dh .s{margin-left:auto;display:flex;gap:16px;font-size:15.75px;font-weight:600}
@@ -97,7 +95,7 @@ header{background:var(--hd);color:var(--hdink);box-shadow:inset 0 -1px 0 var(--h
 .dh>.muted{white-space:nowrap}
 .dh .sp{flex-basis:100%;display:flex;justify-content:flex-end;gap:12px;font-size:13px;font-weight:600;white-space:nowrap}
 @keyframes flash{0%,30%{background:color-mix(in srgb,var(--acc) 22%,transparent)}100%{background:transparent}}.flash{animation:flash 1.8s ease-out;border-radius:8px}
-button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:light-dark(#fafaf9,#202226);text-align:left;color:inherit;cursor:pointer}
+button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:light-dark(#fafaf9,#1c1c1e);text-align:left;color:inherit;cursor:pointer}
 @media(hover:hover){button.dh:hover{background:var(--soft)}}
 .dg:has(.dh.flash){box-shadow:0 0 0 2px var(--acc)}
 .inc{color:var(--inc)}.exp{color:var(--exp)}
@@ -106,7 +104,7 @@ button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(
 .tx{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:1px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;color:inherit}
 .dl .tx:last-child{border-bottom:0}
 .tx .ic{display:grid;place-items:center}
-.ci{--h:220;--s:38%;width:30px;height:30px;display:inline-grid;place-items:center;flex:none;vertical-align:middle;font-size:16px;line-height:1;color:light-dark(#3d4148,#cfc6b4)}
+.ci{--h:220;--s:38%;width:30px;height:30px;display:inline-grid;place-items:center;flex:none;vertical-align:middle;font-size:16px;line-height:1;color:light-dark(#3d4148,#aeaeb2)}
 .ci svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ci.sm{width:26px;height:26px}.ci.sm svg{width:19px;height:19px}
 .ci.lg{width:36px;height:36px}.ci.lg svg{width:26px;height:26px}
@@ -126,8 +124,8 @@ button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(
 .tx .m b em{font-style:normal;font-weight:400;color:var(--mut);margin-left:6px}
 .tx .m span{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
 .tx .m svg{width:15px;height:15px;flex:none}
-.tx .a{font:600 13.5px Outfit,sans-serif;white-space:nowrap;text-align:right}
-.tx .a small{display:block;font:400 12px Inter,sans-serif;color:var(--mut)}
+.tx .a{font:600 13.5px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;white-space:nowrap;text-align:right}
+.tx .a small{display:block;font:400 12px -apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;color:var(--mut)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);margin-top:10px;background:var(--card)}
 .cal .h{font-size:12px;text-align:center;padding:6px 0;color:var(--mut);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cal button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;min-height:66px;padding:4px 2px 4px 4px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left}
@@ -137,23 +135,23 @@ button.dh{scroll-margin-top:8px;width:100%;border:0;border-bottom:1px solid var(
 .cal .dn{font-size:13px;font-weight:600}
 .cal .v{font-size:clamp(9px,2.45vw,12px);letter-spacing:-.35px;text-align:right;white-space:nowrap;overflow:hidden;font-weight:600;display:block}
 .mo{display:grid;grid-template-columns:minmax(0,1.05fr) 1fr 1fr 1fr;gap:0 8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;align-items:center}
-.mo b{font:500 15px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo b{font:500 15px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mo span{font-size:13px;color:var(--mut)}
 .mo .a{text-align:right;font-weight:600;white-space:nowrap;font-size:14px;letter-spacing:-.2px}
 .mo .a small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
 .kp div{background:var(--card);border-radius:10px;padding:12px 14px}
 .kp span{font-size:13px;color:var(--mut);display:block}
-.kp b{font:600 19px Outfit,sans-serif;white-space:nowrap}
+.kp b{font:600 19px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;white-space:nowrap}
 .kpb button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:block}.kpb button{position:relative}.kpb button::after{content:'';position:absolute;right:14px;top:16px;width:6px;height:6px;border:solid var(--mut);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}.kpb button:active{opacity:.7}
 .kp small{font-size:13px;color:var(--mut)}
 .ymb{margin-top:12px;padding:12px}.ymc{width:100%;height:auto;display:block;margin-top:6px}.ymb .lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}.ymb .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .ym{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin-top:12px}.ym .yh,.ym .yr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px 8px;align-items:baseline;font-variant-numeric:tabular-nums}.ym .yh{font-size:12px;color:var(--mut);padding:8px 0 6px;border-bottom:1px solid var(--line)}.ym .yh span,.ym .yr span{text-align:right}.ym .yr{padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:13.5px}.ym .yr span,.ym .yr b{white-space:nowrap}.ym .yr b{font-weight:600}.ym .yb{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px}.ym .yb i{display:block;height:4px;border-radius:2px;min-width:1px}.ym .bi{background:var(--incG)}.ym .be{background:var(--expG)}.ym button.yr{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ym .yt{border:0;font-weight:700}.ym .yt span{font-weight:700}
 .acct{padding:12px 14px}.acct .ar{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.acct .ar:last-of-type{border:0}.acct .ar small{color:var(--mut);font-size:13px}.acct .chips{margin-top:6px}.acct p{margin:0}
 .kp.yt{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.ysel{display:inline-flex;align-items:center;gap:4px;font:600 15px Outfit,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-top:12px;cursor:pointer}
+.ysel{display:inline-flex;align-items:center;gap:4px;font:600 15px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-top:12px;cursor:pointer}
 .yrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.yrs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;font:600 14px Outfit,sans-serif;color:var(--ink);cursor:pointer}
+.yrs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;font:600 14px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;color:var(--ink);cursor:pointer}
 .yrs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accT)}
 .box{background:var(--card);border-radius:10px;padding:4px 16px;margin:10px 0;border:1px solid var(--line)}
 .seg{display:flex;gap:18px;margin:12px 0;border-bottom:1px solid var(--line)}
@@ -166,7 +164,7 @@ button.cr:hover{background:var(--soft)}
 .cr .sb{grid-column:2/-1;height:4px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:-2px}
 .cr .sb i{display:block;height:100%;border-radius:3px;background:var(--bar)}
 .cr .nm{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cr .a{font:600 14px Outfit,sans-serif;white-space:nowrap}
+.cr .a{font:600 14px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;white-space:nowrap}
 .back{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--acc);font-weight:600;padding:10px 0;min-height:44px}
 .bar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--bar)}
@@ -187,10 +185,10 @@ button.cr:hover{background:var(--soft)}
 .btn.s{min-height:40px;padding:0 14px;font-size:14px}
 .muted{color:var(--mut);font-size:14px}
 .empty{text-align:center;padding:48px 10px;color:var(--mut)}
-.empty b{display:block;font:600 17px Outfit,sans-serif;color:var(--ink);margin-bottom:8px}
+.empty b{display:block;font:600 17px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;color:var(--ink);margin-bottom:8px}
 .acg{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;padding:16px 0 6px}
 .ac{display:flex;justify-content:space-between;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 16px;margin-bottom:6px;text-align:left;font-weight:500}
-.ac b{font:600 14px Outfit,sans-serif}
+.ac b{font:600 14px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif}
 .neg{color:var(--exp)}.pos{color:var(--inc)}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 0;text-align:left;font-weight:400}
 .menu .who{display:flex;align-items:center;gap:10px;font-weight:500}
@@ -209,7 +207,7 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .f input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .f input[type=date]::-webkit-datetime-edit{padding:0}
 .amt{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:0 10px}
-.amt #eA{font:600 22px Outfit,sans-serif;height:56px}
+.amt #eA{font:600 22px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;height:56px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .pickb{display:flex;align-items:center;gap:10px;min-height:52px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);text-align:left;width:100%}
 .pickb .ph{color:var(--mut)}
@@ -255,7 +253,7 @@ dialog::backdrop{background:rgba(3,10,9,.6)}
 .ed .phs .addph{width:56px;height:56px}
 .ed .acts{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:10px -16px -20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .calc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 2px}
-.calc button{height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:600 20px Outfit,sans-serif;padding:0}
+.calc button{height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:600 20px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;padding:0}
 .calc button.eq{background:var(--acc);color:var(--accT)}
 .rc+.calc{grid-column:1/-1}
 .rc{display:grid;grid-template-columns:minmax(0,1fr) 100px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -285,7 +283,7 @@ dialog.lb::backdrop{background:rgba(0,0,0,.6)}
 .howto ol{margin:6px 0 10px;padding-left:20px}
 claude-share{display:contents}
 .ed .amt2{display:flex;align-items:flex-end;gap:10px;margin:6px 0 2px}
-.ed .amt2 #eA{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;height:54px;padding:0 2px;font:600 32px Outfit,sans-serif}
+.ed .amt2 #eA{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;height:54px;padding:0 2px;font:600 32px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif}
 .ed .amt2 #eA:focus{outline:0;border-bottom-color:var(--acc)}
 .curs{display:flex;gap:2px;padding-bottom:6px}.curs button{border:0;background:none;padding:6px 5px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}.curs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .dch{position:relative;overflow:hidden;display:inline-flex}.dch>button{pointer-events:none}.dch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
@@ -313,9 +311,9 @@ claude-share{display:contents}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 .fab{background:var(--acc);color:var(--accT);border-color:var(--acc)}
 /* entry sheet: quiet, minimal, no bold */
-.ed .shh h2{font:400 18px Inter,sans-serif;letter-spacing:-.1px}
+.ed .shh h2{font:400 18px -apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;letter-spacing:-.1px}
 .ed .seg{gap:22px}.ed .seg button{font-weight:400;font-size:15px;min-height:36px}.ed .seg button[aria-pressed=true]{color:var(--ink);border-bottom-width:1px;border-bottom-color:var(--ink)}
-.ed .amt2 #eA{font:300 34px Inter,sans-serif;letter-spacing:-.5px;border-bottom-color:var(--line)}
+.ed .amt2 #eA{font:300 34px -apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;letter-spacing:-.5px;border-bottom-color:var(--line)}
 .ed .curs button{font-weight:400}.ed .curs button[aria-pressed=true]{border-bottom-width:1px;border-bottom-color:var(--ink)}
 .ed .chips button{font-weight:400;color:var(--mut);background:transparent;border-color:var(--line)}
 .ed .chips button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--ink)}
@@ -517,7 +515,7 @@ function rHeader() {
   const l = inPer(mine(), S.month, allMode() ? 'a' : yearMode() ? 'y' : 'm'), ex = tot(l, 'e'), inc = tot(l, 'i');
   const L = limits(S.month), bad = L.filter(x => x.st !== 'ok').length;
   $('sum').hidden = !per || S.tab === 'acc';
-  $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b>${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b>${num(ex)}</b></button><button data-go="net" aria-label="Баланс ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Баланс</span><b>${num(inc - ex)}</b></button>`;
+  $('sum').innerHTML = `<button data-go="i" aria-label="Доходи ${num(inc)}: відкрити доходи по категоріях"><span>Дохід</span><b class="inc">${num(inc)}</b></button><button data-go="e" aria-label="Витрати ${num(ex)}: відкрити витрати по категоріях"><span>Витрати</span><b class="exp">${num(ex)}</b></button><button data-go="net" aria-label="Баланс ${num(inc - ex)}: графік доходів і витрат по місяцях"><span>Баланс</span><b class="${inc - ex < 0 ? 'exp' : 'inc'}">${num(inc - ex)}</b></button>`;
   $('sum').insertAdjacentHTML('beforeend', `<button id="limT" class="lb2${bad ? ' w' : ''}" aria-expanded="${S.limOpen}" aria-controls="lim" aria-label="Ліміти${bad ? ', під загрозою: ' + bad : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>${bad ? `<i>${bad}</i>` : ''}</button>`);
   $('lim').hidden = !S.limOpen || !per;
   document.querySelector('.app').classList.toggle('lo', !$('lim').hidden);
